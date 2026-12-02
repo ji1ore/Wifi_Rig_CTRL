@@ -60,6 +60,9 @@ This README has been refreshed to cover every device shipped in v2.20
 (M5Core2 / M5Core2 Tough / M5CoreS3SE / Android / iOS). Added a short M5Burner-style
 description for each M5 firmware, plus a new section (⑦) introducing WifiRigCTRL for iOS.
 
+2026/12/02
+v4.21 released — Better A/B and Main/Sub frequency display. Frequency display: the selected VFO (A/B/Main/Sub) is shown at the top-left of the large frequency, and the other VFO's frequency and mode in small text at the bottom-right (Android / iOS / M5; on Main/Sub rigs such as the FTX-1 only in dual display; CI-V direct on Android / iOS only). Macro pad: shortcuts can be turned on/off and limited to the main screen or used on all screens. Screens: consistent button colors (Android / M5); on Android "MHz" sits right after the digits and ACARS moved into the button grid. Pi messages: messages and logs from the Pi follow the app's display language (English / Japanese). FT8: fixed CQ AUTO not advancing with compound calls such as /1, and updated to mfsk-core 0.17.0. iOS: the CI-V IP address and settings are now saved, and the launch screen shows the version. The Core2 / Core2Tough / CoreS3SE / M5StopWatch firmware is updated to 4.21. M5: fixed CONNECT failing with the 4.21 Pi (the M5 now waits longer for the rig to open), and the CAT Device list shows only short tty names (ttyUSB0 etc.). On the FT-991 the other VFO appears about 1 minute after connecting, and its mode after you switch A/B once. Pi: fixed rigctld sometimes not restarting when two restarts overlapped. This release updates the Pi API to 4.21 (Admin → Update Pi required). See ⑥ and ⑦ for details.
+
 2026/12/01
 v4.20 released — A major update: macro-pad (external keypad) support, phone-only APRS over CI-V, an APRS receive decoder on the Pi, ACARS reception and a MEM (POTA/SOTA spots) screen on the M5. [Macro pad] Operate the main control screen with a USB/Bluetooth macro pad or rotary encoder (knob = UP/DOWN of the selected item; other keys can be assigned to modes, SPK, PTT, VFO or item selection; default 1=CW/2=FM/3=STEP/4=SPK/5=PTT/6=FREQ; Android can also program CH57x-type pads, USB 1189:8890). Shortcuts work only from a pad/keyboard connected by USB; Bluetooth keyboard keys are treated as normal text input. Text fields still offer an on-screen keyboard while a pad is connected (Android reads the USB pad itself; iOS shows the app's own on-screen keyboard). [APRS] Send/receive APRS over CI-V with the phone alone (no Pi). A new APRS receive decoder runs on the Pi (no DireWolf, 1200/9600 bps); choose Own / DireWolf / OFF. It decodes both stereo channels (Main and Sub), so an FTX-1 in M/S dual display with Sub on another frequency still receives. [ACARS] Receives and shows VHF ACARS on 131.450 MHz via the Pi. [Main/Sub rigs (FTX-1)] Fixed the display/operating side getting out of sync and MEM frequencies going to Sub; on connect the rig is set to match the M5 display. [M5] MEM screen (POTA/SOTA spots, program filter, knob control), moved MEM button, rig volume (AF) adjustment. Firmware for Core2 / Core2Tough / CoreS3SE / M5StopWatch updated to 4.20. [Stability] Fixed "rig disconnected" right after connecting an FTX-1 via the Pi on iOS, two rigctld instances on the Pi, the CW keyer bridge taking the CAT port, Android CI-V reconnect, and CI-V APRS transmit. This release updates the Pi API to 4.20 (Admin → Update Pi required). See sections 6 and 7 for details.
 
@@ -224,7 +227,7 @@ Microphone capable of sending audio to the radio (e.g., wireless mic)
 
 ③ Setup Procedure (Raspberry Pi Zero 2W)
 Follow the instructions in:
-https://github.com/ji1ore/M5CoreHamCAT/blob/main/v4.20/RaspberryPiSetup/readme.txt
+https://github.com/ji1ore/M5CoreHamCAT/blob/main/v4.21/RaspberryPiSetup/readme.txt
 
 Main steps:
 
@@ -249,10 +252,10 @@ from the desktop without SSH:
 Use M5Burner to write the firmware.
 
 Source code is available here, one folder per board:
-https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.20/M5CoreHamCAT_Core2Tough
-https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.20/M5CoreHamCAT_Core2
-https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.20/M5CoreHamCAT_CoreS3SE
-https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.20/M5CoreHamCAT_M5StopWatch
+https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.21/M5CoreHamCAT_Core2Tough
+https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.21/M5CoreHamCAT_Core2
+https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.21/M5CoreHamCAT_CoreS3SE
+https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.21/M5CoreHamCAT_M5StopWatch
 
 The source is intended to be compiled using PlatformIO on Visual Studio Code.
 
@@ -325,11 +328,34 @@ During this time, audio may drop for a few seconds.
 
 On M5Core2, you may need to press and hold slightly longer on the main screen.
 
-⑥ Android Version (Wifi_RIG_CTRL_ForAndroid v4.20)
+⑥ Android Version (Wifi_RIG_CTRL_ForAndroid v4.21)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Starting from v1.30, an Android smartphone app is available as an alternative to the M5CoreS3SE for remote rig control. (Latest: v4.20)
+Starting from v1.30, an Android smartphone app is available as an alternative to the M5CoreS3SE for remote rig control. (Latest: v4.21)
 No M5Core / Module Audio / Unit Encoder hardware is required.
 The Raspberry Pi setup is the same as for the M5Core version.
+
+● What's New in v4.21 (compared to v4.20)
+
+Frequency display:
+- The selected VFO (A / B / Main / Sub) is shown at the top-left of the large frequency
+- The other VFO's frequency and mode are shown small at the bottom-right (e.g. "B 7.04100 CW"). Via the Pi: on Main/Sub rigs such as the FTX-1 only in dual display (M/S, S/M); on A/B rigs on the FT-991 and on rigs whose other VFO Hamlib can read. In CI-V direct mode the other VFO is read with Icom CI-V commands
+
+Screens:
+- "MHz" sits right after the frequency digits. Consistent button colors (dark blue = mode, light blue = item the knob adjusts, purple = transmit-related, teal = opens a screen, dark green / light green = OFF / ON, gray = not available)
+- ACARS moved into the button grid and MEM SET to the top row. The ACARS screen follows the screen-off setting
+
+Macro pad:
+- Choose whether to use shortcut keys (when off, the pad works as a normal keyboard) and where they work (main screen only / all screens). With "All screens", the knob changes the frequency UP/DOWN and the mode, SPK and VFO keys work on other screens too (PTT and item selection stay on the main screen)
+
+Messages from the Pi:
+- The app tells the Pi its display language, so messages and logs from the Pi (setup, update, errors) appear in the same language as the app (English / Japanese)
+
+FT8:
+- Fixed CQ AUTO via the Pi not advancing with compound calls such as /1, and sometimes ending a QSO without sending 73 after RR73
+- Updated to mfsk-core 0.17.0 (via the Pi and CI-V direct)
+
+Pi API update (v4.21):
+- api.py unified at v4.21 across the Android-embedded, iOS-embedded and FastAPI distributions (other-VFO readout, display-language switching, FT8 CQ AUTO fixes). Update the Pi (Admin → Update Pi) to use them
 
 ● What's New in v4.20 (compared to v4.11)
 
@@ -1291,19 +1317,19 @@ For BLE CW relay (DualKey-BLE / RemoteKeyer-BLE):
 
 ● Installation
 Download and install the APK from the following GitHub folder:
-https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.20/M5CoreHamCAT_Android
+https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.21/M5CoreHamCAT_Android
 
-  1. Download Wifi_RIG_CTRL_v4.20.apk
+  1. Download Wifi_RIG_CTRL_v4.21.apk
   2. Enable "Install unknown apps" in Android settings
   3. Tap the APK to install
 
-Source code is published in the same folder as Wifi_RIG_CTRL_Android_v4.20_src.zip
+Source code is published in the same folder as Wifi_RIG_CTRL_Android_v4.21_src.zip
 (unzip and open in Android Studio to build).
 The zip also bundles the core sources of ft8_lib (kgoba/ft8_lib, MIT license) and kissfft (BSD-3-Clause) used by the JNI module. As of v3.32, the GPL-3.0 mfsk-core has been removed from the app itself and on-device FT8/FT4 is unified on ft8_lib (mfsk-core is used only server-side on the Raspberry Pi).
 
 ● Raspberry Pi Setup
 Follow the same setup procedure as for the M5Core version.
-https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.20/RaspberryPiSetup
+https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.21/RaspberryPiSetup
 
 Upgrading from v2.03 or later: use the "Update" → "Update Pi" button in the app
 Hamlib 4.7.2 (added in v2.12): use the "Update" → "Update Hamlib" button in the app
@@ -1313,20 +1339,43 @@ Upgrading from v2.02 or earlier: first-time manual scp required
 
 ● Remote Access from Outside Home (WireGuard VPN)
 If connecting from outside your home network (e.g., via mobile data), WireGuard setup is required.
-https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.20/WireGuard
+https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.21/WireGuard
 (v3.19 adds a ufw allow rule for UDP 5001, used for device discovery. If ufw is already configured,
  re-run WireGuard setup after updating the Pi to the latest api.py.)
 
-⑦ iOS Version (WifiRigCTRL for iOS v4.20)
+⑦ iOS Version (WifiRigCTRL for iOS v4.21)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 An iPhone/iPad app that offers the same kind of remote rig control as the M5CoreS3SE,
-with source published on GitHub since v2.17 (latest: v4.20).
+with source published on GitHub since v2.17 (latest: v4.21).
 As with the Android app, no M5Core / Module Audio / Unit Encoder hardware is required.
 Raspberry Pi setup is identical to the M5Core and Android versions.
 
 ● App Store status
 Available on the App Store: https://apps.apple.com/jp/app/wifi-rig-ctrl/id6788414941
 You can also build it from source with Xcode (see "Build" below).
+
+● What's New in v4.21 (compared to v4.20)
+
+Frequency display:
+- The selected VFO (A / B / Main / Sub) is shown at the top-left of the large frequency
+- The other VFO's frequency and mode are shown small at the bottom-right (e.g. "B 7.04100 CW"). Via the Pi: on Main/Sub rigs such as the FTX-1 only in dual display (M/S, S/M); on A/B rigs on the FT-991 and on rigs whose other VFO Hamlib can read. In CI-V direct mode the other VFO is read with Icom CI-V commands
+
+Macro pad:
+- Choose whether to use shortcut keys (when off, the pad works as a normal keyboard) and where they work (main screen only / all screens). With "All screens", the knob changes the frequency UP/DOWN and the mode, SPK and VFO keys work on other screens too (PTT and item selection stay on the main screen)
+
+Messages from the Pi:
+- The app tells the Pi its display language, so messages and logs from the Pi (setup, update, errors) appear in the same language as the app (English / Japanese)
+
+FT8:
+- Fixed CQ AUTO via the Pi not advancing with compound calls such as /1, and sometimes ending a QSO without sending 73 after RR73
+- Updated to mfsk-core 0.17.0 (via the Pi and CI-V direct)
+
+Fixes:
+- Fixed the CI-V IP address, user name, password and ports not being saved and reverting when the connect screen was reopened
+- The launch screen shows the app version
+
+Pi API update (v4.21):
+- api.py unified at v4.21 across the Android-embedded, iOS-embedded and FastAPI distributions (other-VFO readout, display-language switching, FT8 CQ AUTO fixes). Update the Pi (Admin → Update Pi) to use them
 
 ● What's New in v4.20 (compared to v4.11)
 
@@ -1827,12 +1876,12 @@ For BLE CW relay (DualKey-BLE / RemoteKeyer-BLE):
 
 ● Source Code / Build
 Source is published in the following GitHub folder:
-https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.20/M5CoreHamCAT_iOS
+https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.21/M5CoreHamCAT_iOS
 
-Source is packaged as WifiRigCTRL_iOS_v4.20_src.zip
+Source is packaged as WifiRigCTRL_iOS_v4.21_src.zip
 (README.md / LICENSES.md / PRIVACY_POLICY are also available outside the zip).
 
-  1. Download and unzip WifiRigCTRL_iOS_v4.20_src.zip
+  1. Download and unzip WifiRigCTRL_iOS_v4.21_src.zip
   2. Open WifiRigCTRL_iOS.xcodeproj in Xcode 15 or later
   3. Set your developer account under Signing & Capabilities
   4. Set the target device to iPhone / iPad and build
@@ -1841,12 +1890,12 @@ No external library dependencies (no Swift Package Manager / CocoaPods).
 
 ● Raspberry Pi Setup
 Follow the same setup procedure as for the M5Core and Android versions.
-https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.20/RaspberryPiSetup
+https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.21/RaspberryPiSetup
 
 ● Remote Access from Outside Home (WireGuard VPN)
 As with the Android version, WireGuard setup is required to connect from outside your
 home network.
-https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.20/WireGuard
+https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.21/WireGuard
 
 2026/10/7
 --

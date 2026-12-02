@@ -54,6 +54,9 @@ readmeを最新化し、Ver2.20対応の全デバイス（M5Core2 / M5Core2 Toug
 網羅する内容に更新しました。M5の各機種紹介文（M5Burner掲載用）、およびiOS版（WifiRigCTRL for iOS）の
 案内（⑦）を追加しています。
 --
+2026/12/02
+Ver4.21にて、A/B・Main/Subの周波数表示を改善しました。【周波数表示】大きい周波数の左上に選択中のVFO（A/B/Main/Sub）、右下に反対側の周波数とモードを小さく表示します（Android / iOS / M5。FTX-1などのMain/Sub機は2波表示のときのみ。CI-V直結はAndroid / iOSのみ）。【マクロパッド】ショートカットのON/OFFと、効かせる画面（メイン画面のみ／すべての画面）を選べます。【画面】ボタンの色の意味を統一しました（Android / M5）。Androidは「MHz」を数字の右に表示し、ACARSをボタン一覧へ移しました。【Piのメッセージ】Piから届くメッセージ・ログもアプリの表示言語（日本語／英語）で表示します。【FT8】CQ AUTOで複合コール（/1など）の相手のとき進まない問題などを修正し、mfsk-core 0.17.0に対応しました。【iOS】CI-V接続のIPアドレス等が保存されない問題を修正し、起動画面にバージョンを表示しました。Core2 / Core2Tough / CoreS3SE / M5StopWatch のファームウェアを4.21に更新しました。【M5】4.21のPiでCONNECTできない問題を修正しました（リグ接続の応答待ちを延長）。CAT Deviceは短い tty 名（ttyUSB0 など）だけを表示します。FT-991では反対側VFOは接続から約1分後に、モードは一度A/Bを切り替えた後から表示されます。【Pi】rigctldの再起動が重なると起動しないままになる問題を修正しました。本バージョンは Pi API を 4.21 に更新します（Admin → Update Pi が必要）。主な変更点は⑥⑦を参照ください。
+
 2026/12/01
 Ver4.20にて、マクロパッド（外部キーパッド）対応・CI-V直結でのスマホ単体APRS・Pi上の自作APRS受信デコーダ・ACARS受信・M5のMEM（POTA/SOTAスポット）画面などをまとめた大型アップデートを行いました。【マクロパッド】USB/Bluetoothのマクロパッド・ロータリーエンコーダーでメイン操作画面を操作できます（ノブ＝選択項目のUP/DOWN、他のキーはモード・SPK・PTT・VFO・項目選択に割り当て可能。初期割り当て 1=CW/2=FM/3=STEP/4=SPK/5=PTT/6=FREQ。Android は CH57x 系パッド（USB 1189:8890）への書き込みにも対応）。ショートカットは USB 接続のパッド／キーボードからのみ動作し、Bluetooth キーボードのキーは通常の文字入力になります。パッド接続中も文字入力欄では画面キーボードで入力できます（Android はアプリが USB パッドを直接読み、iOS はアプリ独自の画面キーボードを表示）。【APRS】CI-V直結（Piなし）でもスマホ単体でAPRSを送受信できます。Pi上に自作のAPRS受信デコーダ（DireWolf不要・1200/9600bps）を追加し、受信方式を 自作/DireWolf/OFF から選べます。ステレオで Main/Sub の両方をデコードするため、FTX-1 で M/S 表示・Sub 別周波数でも受信できます。【ACARS】131.450MHz の VHF ACARS を Pi で受信・表示します。【Main/Sub機（FTX-1）】表示と操作側のずれ、MEM選択がSub側に入る問題を修正し、接続時にリグの表示をM5に合わせます。【M5】MEM画面（POTA/SOTAスポット、プログラム絞り込み、ノブ操作）、MEMボタン位置の変更、リグ音量（AF）調整。Core2 / Core2Tough / CoreS3SE / M5StopWatch のファームウェアを4.20に更新しました。【安定性】iOSのPi経由FTX-1接続直後の「リグ切断」、Piのrigctld二重起動、CWキーヤー中継のCATポート占有、AndroidのCI-V再接続、CI-V APRS送信を修正。本バージョンは Pi API を 4.20 に更新します（Admin → Update Pi が必要）。主な変更点は⑥⑦を参照ください。
 --
@@ -189,7 +192,7 @@ APRS動作のために
 ・無線機に音声を飛ばせるマイク(ラジオマイク等)
 
 ③セットアップ手順(Raspberry Pi Zero2W)
-https://github.com/ji1ore/M5CoreHamCAT/blob/main/v4.20/RaspberryPiSetup/readme.txt
+https://github.com/ji1ore/M5CoreHamCAT/blob/main/v4.21/RaspberryPiSetup/readme.txt
 を参照してセットアップを行ってください(verに応じたフォルダを参照ください)。
 主な手順は以下の通りです。
 ・Raspberry Pi Imagerのインストール
@@ -206,10 +209,10 @@ https://github.com/ji1ore/M5CoreHamCAT/blob/main/v4.20/RaspberryPiSetup/readme.t
 ④セットアップ手順(M5CoreS3SE/M5Core2/M5Core2 Tough/M5 Stopwatch)
 M5CoreS3SE/M5Core2/M5Core2 Tough/M5Stopwatchでは、M5Burnerを用いてファームウェアの読み込みを行ってください。
 Git上の以下フォルダにソースは機種別に公開します。
-https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.20/M5CoreHamCAT_Core2Tough
-https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.20/M5CoreHamCAT_Core2
-https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.20/M5CoreHamCAT_CoreS3SE
-https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.20/M5CoreHamCAT_M5StopWatch
+https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.21/M5CoreHamCAT_Core2Tough
+https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.21/M5CoreHamCAT_Core2
+https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.21/M5CoreHamCAT_CoreS3SE
+https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.21/M5CoreHamCAT_M5StopWatch
 ソースはVisual Studio Code上のPlatformI/O上でのコンパイルを前提にしています。
 
 ●各機種の紹介文（M5Burner掲載用）
@@ -263,12 +266,29 @@ CATデバイスの選択を間違えると接続できませんのでご注意�
 音声は遅延防止のために10分ごとに再接続しています。そのタイミングで数秒聞こえなくなりますのでご了承ください。
 M5Core2の場合、メイン画面上の操作を長押し気味にする必要があります。
 
-⑥ Android版について（Wifi_RIG_CTRL_ForAndroid v4.20）
+⑥ Android版について（Wifi_RIG_CTRL_ForAndroid v4.21）
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 M5CoreS3SE の代わりに Android スマートフォンでリグをリモート制御できる
-アプリを v1.30 より公開しています（最新版：v4.20）。
+アプリを v1.30 より公開しています（最新版：v4.21）。
 M5Core/Module Audio/Unit Encoder 等のハードウェアは不要です。
 Raspberry Pi のセットアップは M5Core 版と共通です。
+
+●v4.21 の変更点（v4.20 との比較）
+【周波数表示】
+・大きい周波数の左上に、選択中の VFO（A / B / Main / Sub）を表示
+・周波数の右下に、反対側の VFO の周波数とモードを小さく表示（例:「B 7.04100 CW」）。Pi 経由では、FTX-1 などの Main/Sub 機は 2波表示（M/S・S/M）のときだけ、A/B 機は FT-991 と Hamlib で反対側を読める機種で表示。CI-V 直結は Icom の CI-V コマンドで反対側を読みます
+【画面】
+・「MHz」を周波数の数字のすぐ右に表示。ボタンの色の意味を統一（濃い青＝モード、薄い青＝ノブで変える項目、紫＝送信関連、ティール＝画面を開く、濃い緑／黄緑＝OFF／ON、グレー＝使えない）
+・ACARS をボタン一覧へ、MEM SET を上段へ移動。ACARS 画面も画面オフ設定に従う
+【マクロパッド】
+・ショートカットキーを使うかどうか（OFF でパッドは通常のキーボードとして動作）と、効かせる画面（メイン画面のみ／すべての画面）を選択可能。すべての画面にすると、メイン画面以外でもノブで周波数 UP/DOWN、モード・SPK・VFO キーが使えます（PTT と項目の選択はメイン画面のみ）
+【Pi からのメッセージ】
+・アプリの表示言語を Pi に伝え、Pi から届くメッセージ・ログ（セットアップ・更新・エラー）もアプリと同じ言語（日本語／英語）で表示
+【FT8】
+・Pi 経由の CQ AUTO で /1 などの複合コールの相手のとき進まない問題、RR73 の後に 73 を送らずに終わることがある問題を修正
+・mfsk-core 0.17.0 に対応（Pi 経由・CI-V 直結とも）
+【Pi API 更新（v4.21）】
+・api.py を Android 埋め込み版・iOS 埋め込み版・FastAPI 配布版で v4.21 に統一（反対側 VFO の取得、表示言語の切り替え、FT8 CQ AUTO の修正）。利用には Pi の更新（Admin → Update Pi）が必要です
 
 ●v4.20 の変更点（v4.11 との比較）
 【マクロパッド／外部キーボード】
@@ -1131,19 +1151,19 @@ BLE CW中継を使う場合（DualKey-BLE / RemoteKeyer-BLE）:
 
 ●インストール手順
 GitHub の以下フォルダから APK をダウンロードしてインストールしてください。
-https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.20/M5CoreHamCAT_Android
+https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.21/M5CoreHamCAT_Android
 
-  1. Wifi_RIG_CTRL_v4.20.apk をダウンロード
+  1. Wifi_RIG_CTRL_v4.21.apk をダウンロード
   2. Android の設定から「提供元不明のアプリ」を許可
   3. APK をタップしてインストール
 
-ソースコードは同フォルダの Wifi_RIG_CTRL_Android_v4.20_src.zip として公開しています
+ソースコードは同フォルダの Wifi_RIG_CTRL_Android_v4.21_src.zip として公開しています
 （展開して Android Studio で開けばビルド可能）。
 zip には JNI 用の ft8_lib（kgoba/ft8_lib、MIT ライセンス）と kissfft（BSD-3-Clause）のコアソースも同梱しています。v3.32 より、GPL-3.0 の mfsk-core はアプリ本体から除去し、端末内蔵 FT8/FT4 は ft8_lib に統一しました（mfsk-core は Raspberry Pi サーバー側でのみ使用）。
 
 ●Raspberry Pi セットアップ
 M5Core 版と同じ手順でセットアップしてください。
-https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.20/RaspberryPiSetup
+https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.21/RaspberryPiSetup
 
 v2.03 以降からのアップグレード: アプリの「Update」→「Update Pi」ボタンで自動更新
 v2.12 から Hamlib 4.7.2 対応: アプリの「Update」→「Update Hamlib」ボタンで追加インストール
@@ -1153,20 +1173,37 @@ v2.02 以前からのアップグレード: 初回のみ手動 scp が必要
 
 ●外出先からの接続（WireGuard VPN）
 モバイル回線など自宅外から接続する場合は WireGuard のセットアップが必要です。
-https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.20/WireGuard
+https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.21/WireGuard
 （v3.19 で ufw ファイアウォールにデバイス発見用 UDP 5001 の許可を追加。既に ufw 設定済みの場合は
 　最新 api.py 反映後に WireGuard 設定を再実行してください）
 
-⑦ iOS版について（WifiRigCTRL for iOS v4.20）
+⑦ iOS版について（WifiRigCTRL for iOS v4.21）
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 M5CoreS3SE の代わりに iPhone / iPad でリグをリモート制御できるアプリです。
-v2.17 よりソースコードをGitHubで公開しています（最新版：v4.20）。
+v2.17 よりソースコードをGitHubで公開しています（最新版：v4.21）。
 Android版と同様、M5Core/Module Audio/Unit Encoder 等のハードウェアは不要です。
 Raspberry Pi のセットアップは M5Core版・Android版と共通です。
 
 ●App Storeでの配信について
 App Store で配信中です: https://apps.apple.com/jp/app/wifi-rig-ctrl/id6788414941
 ソースコードから Xcode でビルドして使うこともできます（下記「ビルド方法」参照）。
+
+●v4.21 の変更点（v4.20 との比較）
+【周波数表示】
+・大きい周波数の左上に、選択中の VFO（A / B / Main / Sub）を表示
+・周波数の右下に、反対側の VFO の周波数とモードを小さく表示（例:「B 7.04100 CW」）。Pi 経由では、FTX-1 などの Main/Sub 機は 2波表示（M/S・S/M）のときだけ、A/B 機は FT-991 と Hamlib で反対側を読める機種で表示。CI-V 直結は Icom の CI-V コマンドで反対側を読みます
+【マクロパッド】
+・ショートカットキーを使うかどうか（OFF でパッドは通常のキーボードとして動作）と、効かせる画面（メイン画面のみ／すべての画面）を選択可能。すべての画面にすると、メイン画面以外でもノブで周波数 UP/DOWN、モード・SPK・VFO キーが使えます（PTT と項目の選択はメイン画面のみ）
+【Pi からのメッセージ】
+・アプリの表示言語を Pi に伝え、Pi から届くメッセージ・ログ（セットアップ・更新・エラー）もアプリと同じ言語（日本語／英語）で表示
+【FT8】
+・Pi 経由の CQ AUTO で /1 などの複合コールの相手のとき進まない問題、RR73 の後に 73 を送らずに終わることがある問題を修正
+・mfsk-core 0.17.0 に対応（Pi 経由・CI-V 直結とも）
+【修正】
+・CI-V 接続の IP アドレス・ユーザー名・パスワード・ポートが保存されず、接続画面を開き直すと元に戻る問題を修正
+・起動画面にアプリのバージョンを表示
+【Pi API 更新（v4.21）】
+・api.py を Android 埋め込み版・iOS 埋め込み版・FastAPI 配布版で v4.21 に統一（反対側 VFO の取得、表示言語の切り替え、FT8 CQ AUTO の修正）。利用には Pi の更新（Admin → Update Pi）が必要です
 
 ●v4.20 の変更点（v4.11 との比較）
 【マクロパッド／外部キーボード】
@@ -1577,12 +1614,12 @@ BLE CW中継を使う場合（DualKey-BLE / RemoteKeyer-BLE）:
 
 ●ソースコード・ビルド方法
 GitHub の以下フォルダにソースを公開しています。
-https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.20/M5CoreHamCAT_iOS
+https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.21/M5CoreHamCAT_iOS
 
-ソースは WifiRigCTRL_iOS_v4.20_src.zip にまとめています
+ソースは WifiRigCTRL_iOS_v4.21_src.zip にまとめています
 （README.md / LICENSES.md / PRIVACY_POLICY は zip の外にもあります）。
 
-  1. WifiRigCTRL_iOS_v4.20_src.zip をダウンロードして展開
+  1. WifiRigCTRL_iOS_v4.21_src.zip をダウンロードして展開
   2. Xcode 15 以上で WifiRigCTRL_iOS.xcodeproj を開く
   3. Signing & Capabilities で開発者アカウントを設定
   4. ターゲットデバイスを iPhone / iPad に設定してビルド
@@ -1591,11 +1628,11 @@ https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.20/M5CoreHamCAT_iOS
 
 ●Raspberry Pi セットアップ
 M5Core版・Android版と同じ手順でセットアップしてください。
-https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.20/RaspberryPiSetup
+https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.21/RaspberryPiSetup
 
 ●外出先からの接続（WireGuard VPN）
 Android版と同様、自宅外から接続する場合は WireGuard のセットアップが必要です。
-https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.20/WireGuard
+https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.21/WireGuard
 
 2026/10/7
 以上。

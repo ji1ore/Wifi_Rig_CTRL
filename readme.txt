@@ -54,6 +54,9 @@ readmeを最新化し、Ver2.20対応の全デバイス（M5Core2 / M5Core2 Toug
 網羅する内容に更新しました。M5の各機種紹介文（M5Burner掲載用）、およびiOS版（WifiRigCTRL for iOS）の
 案内（⑦）を追加しています。
 --
+2026/12/03
+Ver4.22にて、Piに接続できなくなる問題を修正しました。【Pi】RTTY受信の切断・再接続を繰り返すと、Piの音声配信スレッドが自分自身とロック待ちになり（GCで同じスレッド上にジェネレータの後始末が走り、同じロックを二重に取りに行く）、同期API用のスレッドプール（40本）が使い切られて、以後の接続（/rigs など）が10秒でタイムアウトしていました。ロックを再入可能にし、ロック保持中のキュー操作をやめ、購読待ちに3秒の上限を設け、RTTY受信の待ち受けに1秒のタイムアウトを追加し、スレッドプール上限を100に拡大しました。【アプリ】Android / iOS は期待するPi APIバージョンと表示バージョンの更新のみです。M5のファームウェアは4.21のまま変更ありません。本バージョンは Pi API を 4.22 に更新します（Admin → Update Pi が必要）。主な変更点は⑥⑦を参照ください。
+
 2026/12/02
 Ver4.21にて、A/B・Main/Subの周波数表示を改善しました。【周波数表示】大きい周波数の左上に選択中のVFO（A/B/Main/Sub）、右下に反対側の周波数とモードを小さく表示します（Android / iOS / M5。FTX-1などのMain/Sub機は2波表示のときのみ。CI-V直結はAndroid / iOSのみ）。【マクロパッド】ショートカットのON/OFFと、効かせる画面（メイン画面のみ／すべての画面）を選べます。【画面】ボタンの色の意味を統一しました（Android / M5）。Androidは「MHz」を数字の右に表示し、ACARSをボタン一覧へ移しました。【Piのメッセージ】Piから届くメッセージ・ログもアプリの表示言語（日本語／英語）で表示します。【FT8】CQ AUTOで複合コール（/1など）の相手のとき進まない問題などを修正し、mfsk-core 0.17.0に対応しました。【iOS】CI-V接続のIPアドレス等が保存されない問題を修正し、起動画面にバージョンを表示しました。Core2 / Core2Tough / CoreS3SE / M5StopWatch のファームウェアを4.21に更新しました。【M5】4.21のPiでCONNECTできない問題を修正しました（リグ接続の応答待ちを延長）。CAT Deviceは短い tty 名（ttyUSB0 など）だけを表示します。FT-991では反対側VFOは接続から約1分後に、モードは一度A/Bを切り替えた後から表示されます。【Pi】rigctldの再起動が重なると起動しないままになる問題を修正しました。本バージョンは Pi API を 4.21 に更新します（Admin → Update Pi が必要）。主な変更点は⑥⑦を参照ください。
 
@@ -192,7 +195,7 @@ APRS動作のために
 ・無線機に音声を飛ばせるマイク(ラジオマイク等)
 
 ③セットアップ手順(Raspberry Pi Zero2W)
-https://github.com/ji1ore/M5CoreHamCAT/blob/main/v4.21/RaspberryPiSetup/readme.txt
+https://github.com/ji1ore/M5CoreHamCAT/blob/main/v4.22/RaspberryPiSetup/readme.txt
 を参照してセットアップを行ってください(verに応じたフォルダを参照ください)。
 主な手順は以下の通りです。
 ・Raspberry Pi Imagerのインストール
@@ -209,10 +212,10 @@ https://github.com/ji1ore/M5CoreHamCAT/blob/main/v4.21/RaspberryPiSetup/readme.t
 ④セットアップ手順(M5CoreS3SE/M5Core2/M5Core2 Tough/M5 Stopwatch)
 M5CoreS3SE/M5Core2/M5Core2 Tough/M5Stopwatchでは、M5Burnerを用いてファームウェアの読み込みを行ってください。
 Git上の以下フォルダにソースは機種別に公開します。
-https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.21/M5CoreHamCAT_Core2Tough
-https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.21/M5CoreHamCAT_Core2
-https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.21/M5CoreHamCAT_CoreS3SE
-https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.21/M5CoreHamCAT_M5StopWatch
+https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.22/M5CoreHamCAT_Core2Tough
+https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.22/M5CoreHamCAT_Core2
+https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.22/M5CoreHamCAT_CoreS3SE
+https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.22/M5CoreHamCAT_M5StopWatch
 ソースはVisual Studio Code上のPlatformI/O上でのコンパイルを前提にしています。
 
 ●各機種の紹介文（M5Burner掲載用）
@@ -266,12 +269,19 @@ CATデバイスの選択を間違えると接続できませんのでご注意�
 音声は遅延防止のために10分ごとに再接続しています。そのタイミングで数秒聞こえなくなりますのでご了承ください。
 M5Core2の場合、メイン画面上の操作を長押し気味にする必要があります。
 
-⑥ Android版について（Wifi_RIG_CTRL_ForAndroid v4.21）
+⑥ Android版について（Wifi_RIG_CTRL_ForAndroid v4.22）
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 M5CoreS3SE の代わりに Android スマートフォンでリグをリモート制御できる
-アプリを v1.30 より公開しています（最新版：v4.21）。
+アプリを v1.30 より公開しています（最新版：v4.22）。
 M5Core/Module Audio/Unit Encoder 等のハードウェアは不要です。
 Raspberry Pi のセットアップは M5Core 版と共通です。
+
+●v4.22 の変更点（v4.21 との比較）
+【Pi 接続の修正（Pi 側）】
+・Pi に接続できなくなる（/rigs などが 10 秒でタイムアウトする）問題を修正。RTTY 受信の切断・再接続を繰り返すと、Pi の音声配信スレッドが自己デッドロックし、同期 API 用のスレッドプール（40 本）を使い切っていました
+・購読ロックの再入可能化、ロック保持中のキュー操作の廃止、購読待ちの 3 秒上限、RTTY 受信の 1 秒タイムアウト、スレッドプール上限 40 → 100
+【Pi API 更新（v4.22）】
+・api.py を Android 埋め込み版・iOS 埋め込み版・FastAPI 配布版で v4.22 に統一。アプリ側の変更は期待 API バージョンの更新のみ。利用には Pi の更新（Admin → Update Pi）が必要です
 
 ●v4.21 の変更点（v4.20 との比較）
 【周波数表示】
@@ -1151,19 +1161,19 @@ BLE CW中継を使う場合（DualKey-BLE / RemoteKeyer-BLE）:
 
 ●インストール手順
 GitHub の以下フォルダから APK をダウンロードしてインストールしてください。
-https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.21/M5CoreHamCAT_Android
+https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.22/M5CoreHamCAT_Android
 
-  1. Wifi_RIG_CTRL_v4.21.apk をダウンロード
+  1. Wifi_RIG_CTRL_v4.22.apk をダウンロード
   2. Android の設定から「提供元不明のアプリ」を許可
   3. APK をタップしてインストール
 
-ソースコードは同フォルダの Wifi_RIG_CTRL_Android_v4.21_src.zip として公開しています
+ソースコードは同フォルダの Wifi_RIG_CTRL_Android_v4.22_src.zip として公開しています
 （展開して Android Studio で開けばビルド可能）。
 zip には JNI 用の ft8_lib（kgoba/ft8_lib、MIT ライセンス）と kissfft（BSD-3-Clause）のコアソースも同梱しています。v3.32 より、GPL-3.0 の mfsk-core はアプリ本体から除去し、端末内蔵 FT8/FT4 は ft8_lib に統一しました（mfsk-core は Raspberry Pi サーバー側でのみ使用）。
 
 ●Raspberry Pi セットアップ
 M5Core 版と同じ手順でセットアップしてください。
-https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.21/RaspberryPiSetup
+https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.22/RaspberryPiSetup
 
 v2.03 以降からのアップグレード: アプリの「Update」→「Update Pi」ボタンで自動更新
 v2.12 から Hamlib 4.7.2 対応: アプリの「Update」→「Update Hamlib」ボタンで追加インストール
@@ -1173,20 +1183,27 @@ v2.02 以前からのアップグレード: 初回のみ手動 scp が必要
 
 ●外出先からの接続（WireGuard VPN）
 モバイル回線など自宅外から接続する場合は WireGuard のセットアップが必要です。
-https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.21/WireGuard
+https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.22/WireGuard
 （v3.19 で ufw ファイアウォールにデバイス発見用 UDP 5001 の許可を追加。既に ufw 設定済みの場合は
 　最新 api.py 反映後に WireGuard 設定を再実行してください）
 
-⑦ iOS版について（WifiRigCTRL for iOS v4.21）
+⑦ iOS版について（WifiRigCTRL for iOS v4.22）
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 M5CoreS3SE の代わりに iPhone / iPad でリグをリモート制御できるアプリです。
-v2.17 よりソースコードをGitHubで公開しています（最新版：v4.21）。
+v2.17 よりソースコードをGitHubで公開しています（最新版：v4.22）。
 Android版と同様、M5Core/Module Audio/Unit Encoder 等のハードウェアは不要です。
 Raspberry Pi のセットアップは M5Core版・Android版と共通です。
 
 ●App Storeでの配信について
 App Store で配信中です: https://apps.apple.com/jp/app/wifi-rig-ctrl/id6788414941
 ソースコードから Xcode でビルドして使うこともできます（下記「ビルド方法」参照）。
+
+●v4.22 の変更点（v4.21 との比較）
+【Pi 接続の修正（Pi 側）】
+・Pi に接続できなくなる（/rigs などが 10 秒でタイムアウトする）問題を修正。RTTY 受信の切断・再接続を繰り返すと、Pi の音声配信スレッドが自己デッドロックし、同期 API 用のスレッドプール（40 本）を使い切っていました
+・購読ロックの再入可能化、ロック保持中のキュー操作の廃止、購読待ちの 3 秒上限、RTTY 受信の 1 秒タイムアウト、スレッドプール上限 40 → 100
+【Pi API 更新（v4.22）】
+・api.py を Android 埋め込み版・iOS 埋め込み版・FastAPI 配布版で v4.22 に統一。アプリ側の変更は期待 API バージョンの更新のみ。利用には Pi の更新（Admin → Update Pi）が必要です
 
 ●v4.21 の変更点（v4.20 との比較）
 【周波数表示】
@@ -1614,7 +1631,7 @@ BLE CW中継を使う場合（DualKey-BLE / RemoteKeyer-BLE）:
 
 ●ソースコード・ビルド方法
 GitHub の以下フォルダにソースを公開しています。
-https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.21/M5CoreHamCAT_iOS
+https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.22/M5CoreHamCAT_iOS
 
 ソースは WifiRigCTRL_iOS_v4.21_src.zip にまとめています
 （README.md / LICENSES.md / PRIVACY_POLICY は zip の外にもあります）。
@@ -1628,11 +1645,11 @@ https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.21/M5CoreHamCAT_iOS
 
 ●Raspberry Pi セットアップ
 M5Core版・Android版と同じ手順でセットアップしてください。
-https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.21/RaspberryPiSetup
+https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.22/RaspberryPiSetup
 
 ●外出先からの接続（WireGuard VPN）
 Android版と同様、自宅外から接続する場合は WireGuard のセットアップが必要です。
-https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.21/WireGuard
+https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.22/WireGuard
 
 2026/10/7
 以上。

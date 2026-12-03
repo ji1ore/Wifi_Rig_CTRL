@@ -60,6 +60,9 @@ This README has been refreshed to cover every device shipped in v2.20
 (M5Core2 / M5Core2 Tough / M5CoreS3SE / Android / iOS). Added a short M5Burner-style
 description for each M5 firmware, plus a new section (⑦) introducing WifiRigCTRL for iOS.
 
+2026/12/03
+v4.22 released — Fixes the app no longer being able to connect to the Pi. Pi: after repeated RTTY RX disconnects and reconnects, the Pi's audio fan-out thread could deadlock with itself (a generator's cleanup ran on the same thread during garbage collection and tried to take the same lock again), exhausting the 40-thread pool used by synchronous API calls, so later connections (/rigs etc.) timed out after 10 s. The lock is now re-entrant, queue work no longer runs while holding it, subscribe waits are capped at 3 s, RTTY RX has a 1 s timeout, and the thread pool limit is raised to 100. Apps: Android / iOS only update the expected Pi API version and the displayed version. M5 firmware is unchanged (4.21). This release updates the Pi API to 4.22 (Admin → Update Pi required). See ⑥ and ⑦ for details.
+
 2026/12/02
 v4.21 released — Better A/B and Main/Sub frequency display. Frequency display: the selected VFO (A/B/Main/Sub) is shown at the top-left of the large frequency, and the other VFO's frequency and mode in small text at the bottom-right (Android / iOS / M5; on Main/Sub rigs such as the FTX-1 only in dual display; CI-V direct on Android / iOS only). Macro pad: shortcuts can be turned on/off and limited to the main screen or used on all screens. Screens: consistent button colors (Android / M5); on Android "MHz" sits right after the digits and ACARS moved into the button grid. Pi messages: messages and logs from the Pi follow the app's display language (English / Japanese). FT8: fixed CQ AUTO not advancing with compound calls such as /1, and updated to mfsk-core 0.17.0. iOS: the CI-V IP address and settings are now saved, and the launch screen shows the version. The Core2 / Core2Tough / CoreS3SE / M5StopWatch firmware is updated to 4.21. M5: fixed CONNECT failing with the 4.21 Pi (the M5 now waits longer for the rig to open), and the CAT Device list shows only short tty names (ttyUSB0 etc.). On the FT-991 the other VFO appears about 1 minute after connecting, and its mode after you switch A/B once. Pi: fixed rigctld sometimes not restarting when two restarts overlapped. This release updates the Pi API to 4.21 (Admin → Update Pi required). See ⑥ and ⑦ for details.
 
@@ -227,7 +230,7 @@ Microphone capable of sending audio to the radio (e.g., wireless mic)
 
 ③ Setup Procedure (Raspberry Pi Zero 2W)
 Follow the instructions in:
-https://github.com/ji1ore/M5CoreHamCAT/blob/main/v4.21/RaspberryPiSetup/readme.txt
+https://github.com/ji1ore/M5CoreHamCAT/blob/main/v4.22/RaspberryPiSetup/readme.txt
 
 Main steps:
 
@@ -252,10 +255,10 @@ from the desktop without SSH:
 Use M5Burner to write the firmware.
 
 Source code is available here, one folder per board:
-https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.21/M5CoreHamCAT_Core2Tough
-https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.21/M5CoreHamCAT_Core2
-https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.21/M5CoreHamCAT_CoreS3SE
-https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.21/M5CoreHamCAT_M5StopWatch
+https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.22/M5CoreHamCAT_Core2Tough
+https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.22/M5CoreHamCAT_Core2
+https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.22/M5CoreHamCAT_CoreS3SE
+https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.22/M5CoreHamCAT_M5StopWatch
 
 The source is intended to be compiled using PlatformIO on Visual Studio Code.
 
@@ -328,11 +331,20 @@ During this time, audio may drop for a few seconds.
 
 On M5Core2, you may need to press and hold slightly longer on the main screen.
 
-⑥ Android Version (Wifi_RIG_CTRL_ForAndroid v4.21)
+⑥ Android Version (Wifi_RIG_CTRL_ForAndroid v4.22)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Starting from v1.30, an Android smartphone app is available as an alternative to the M5CoreS3SE for remote rig control. (Latest: v4.21)
+Starting from v1.30, an Android smartphone app is available as an alternative to the M5CoreS3SE for remote rig control. (Latest: v4.22)
 No M5Core / Module Audio / Unit Encoder hardware is required.
 The Raspberry Pi setup is the same as for the M5Core version.
+
+● What's New in v4.22 (compared to v4.21)
+
+Pi connection fix (Pi side):
+- Fixed the app no longer connecting to the Pi (/rigs and other calls timing out after 10 s). Repeated RTTY RX disconnects/reconnects made the Pi's audio fan-out thread deadlock with itself and exhaust the 40-thread pool used by synchronous API calls
+- Re-entrant subscriber lock, queue work moved outside the lock, 3 s cap on subscribe waits, 1 s timeout in RTTY RX, thread pool limit 40 → 100
+
+Pi API update (v4.22):
+- api.py unified at v4.22 across the Android-embedded, iOS-embedded and FastAPI distributions. The only app-side change is the expected API version. Update the Pi (Admin → Update Pi) to use it
 
 ● What's New in v4.21 (compared to v4.20)
 
@@ -1317,19 +1329,19 @@ For BLE CW relay (DualKey-BLE / RemoteKeyer-BLE):
 
 ● Installation
 Download and install the APK from the following GitHub folder:
-https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.21/M5CoreHamCAT_Android
+https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.22/M5CoreHamCAT_Android
 
-  1. Download Wifi_RIG_CTRL_v4.21.apk
+  1. Download Wifi_RIG_CTRL_v4.22.apk
   2. Enable "Install unknown apps" in Android settings
   3. Tap the APK to install
 
-Source code is published in the same folder as Wifi_RIG_CTRL_Android_v4.21_src.zip
+Source code is published in the same folder as Wifi_RIG_CTRL_Android_v4.22_src.zip
 (unzip and open in Android Studio to build).
 The zip also bundles the core sources of ft8_lib (kgoba/ft8_lib, MIT license) and kissfft (BSD-3-Clause) used by the JNI module. As of v3.32, the GPL-3.0 mfsk-core has been removed from the app itself and on-device FT8/FT4 is unified on ft8_lib (mfsk-core is used only server-side on the Raspberry Pi).
 
 ● Raspberry Pi Setup
 Follow the same setup procedure as for the M5Core version.
-https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.21/RaspberryPiSetup
+https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.22/RaspberryPiSetup
 
 Upgrading from v2.03 or later: use the "Update" → "Update Pi" button in the app
 Hamlib 4.7.2 (added in v2.12): use the "Update" → "Update Hamlib" button in the app
@@ -1339,20 +1351,29 @@ Upgrading from v2.02 or earlier: first-time manual scp required
 
 ● Remote Access from Outside Home (WireGuard VPN)
 If connecting from outside your home network (e.g., via mobile data), WireGuard setup is required.
-https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.21/WireGuard
+https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.22/WireGuard
 (v3.19 adds a ufw allow rule for UDP 5001, used for device discovery. If ufw is already configured,
  re-run WireGuard setup after updating the Pi to the latest api.py.)
 
-⑦ iOS Version (WifiRigCTRL for iOS v4.21)
+⑦ iOS Version (WifiRigCTRL for iOS v4.22)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 An iPhone/iPad app that offers the same kind of remote rig control as the M5CoreS3SE,
-with source published on GitHub since v2.17 (latest: v4.21).
+with source published on GitHub since v2.17 (latest: v4.22).
 As with the Android app, no M5Core / Module Audio / Unit Encoder hardware is required.
 Raspberry Pi setup is identical to the M5Core and Android versions.
 
 ● App Store status
 Available on the App Store: https://apps.apple.com/jp/app/wifi-rig-ctrl/id6788414941
 You can also build it from source with Xcode (see "Build" below).
+
+● What's New in v4.22 (compared to v4.21)
+
+Pi connection fix (Pi side):
+- Fixed the app no longer connecting to the Pi (/rigs and other calls timing out after 10 s). Repeated RTTY RX disconnects/reconnects made the Pi's audio fan-out thread deadlock with itself and exhaust the 40-thread pool used by synchronous API calls
+- Re-entrant subscriber lock, queue work moved outside the lock, 3 s cap on subscribe waits, 1 s timeout in RTTY RX, thread pool limit 40 → 100
+
+Pi API update (v4.22):
+- api.py unified at v4.22 across the Android-embedded, iOS-embedded and FastAPI distributions. The only app-side change is the expected API version. Update the Pi (Admin → Update Pi) to use it
 
 ● What's New in v4.21 (compared to v4.20)
 
@@ -1876,7 +1897,7 @@ For BLE CW relay (DualKey-BLE / RemoteKeyer-BLE):
 
 ● Source Code / Build
 Source is published in the following GitHub folder:
-https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.21/M5CoreHamCAT_iOS
+https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.22/M5CoreHamCAT_iOS
 
 Source is packaged as WifiRigCTRL_iOS_v4.21_src.zip
 (README.md / LICENSES.md / PRIVACY_POLICY are also available outside the zip).
@@ -1890,12 +1911,12 @@ No external library dependencies (no Swift Package Manager / CocoaPods).
 
 ● Raspberry Pi Setup
 Follow the same setup procedure as for the M5Core and Android versions.
-https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.21/RaspberryPiSetup
+https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.22/RaspberryPiSetup
 
 ● Remote Access from Outside Home (WireGuard VPN)
 As with the Android version, WireGuard setup is required to connect from outside your
 home network.
-https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.21/WireGuard
+https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.22/WireGuard
 
 2026/10/7
 --

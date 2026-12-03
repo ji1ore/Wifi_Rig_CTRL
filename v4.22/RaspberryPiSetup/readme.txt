@@ -1,0 +1,250 @@
+Wifi RIG CTRL  Raspberry Pi セットアップガイド（v4.22）
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+配布ファイル
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+api.py                    : FastAPI サーバー本体（v4.22）。APRS 受信デコーダ・ACARS 受信デコーダを内蔵
+cw_bridge.py              : CW USB/NCM 中継スクリプト
+setup_fastapi_radio.sh    : Pi 環境構築スクリプト（初回のみ）
+create_api.sh             : api.py・mfsk-decode ビルド・更新スクリプト
+set_api_key.sh            : API Key 設定スクリプト
+setup_ft8_encode.sh       : ft8_encode バイナリビルドスクリプト（FT8 TX 用）
+setup_netwk.sh            : ネットワーク設定スクリプト
+install_hamlib.sh         : Hamlib 4.7.x ソースビルドスクリプト
+update_pi.sh              : macOS から api.py / mfsk-decode を Pi へ転送する開発用スクリプト（Mac用）
+mfsk-decode/              : FT8/FT4 デコーダ（Rust）ソース。create_api.sh / Update Pi が Pi 上でビルドします
+ft8_encode_main.cpp       : ft8_encode のソース（setup_ft8_encode.sh / create_api.sh が使用）
+
+※ Pi 側スクリプトはすべて ${SUDO_USER:-$(whoami)} で実行ユーザーを取得します。
+   ユーザー名 "pi" である必要はありません（任意のユーザー名で動作します）。
+※ update_pi.sh（Mac 用）だけは接続先ユーザー名が必要です。既定は Mac のユーザー名で、
+   環境変数または引数で指定できます：  PI_USER=jiro PI_HOST=raspizero.local bash update_pi.sh
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+v4.22 での変更点（Pi 側 / api.py）
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+・API_VERSION を "4.22" に更新（アプリの Admin → Update Pi で更新してください）
+・アプリから Pi に接続できなくなる（/rigs などが 10 秒でタイムアウトする）問題を修正
+    - RTTY 受信（/rtty/rx）の切断・再接続を繰り返すと、音声配信スレッド（_FfmpegMgr._reader）がロックを保持したまま、
+      GC 経由で同じスレッド上に走ったジェネレータの finally → unsubscribe() が同じロックを取りに行き自己デッドロック。
+      以後 subscribe 待ちで同期 API 用スレッドプール（40 本）が使い切られていました（py-spy で確認）
+    - _subs_lock を RLock 化、ロック内では購読者一覧のコピーのみ、subscribe のロック待ちに 3 秒上限、
+      unsubscribe の Timer 起動をロック外へ、rtty_rx の out_q.get() に 1 秒タイムアウト
+・起動時にスレッドプール上限を 40 → 100 に拡大（journalctl -u fastapi に "[lifespan] thread pool limit -> 100" が出ます）
+・api.py / create_api.sh 以外のスクリプト（setup_fastapi_radio.sh / install_hamlib.sh / set_api_key.sh / cw_bridge.py /
+  setup_netwk.sh / setup_ft8_encode.sh / update_pi.sh / mfsk-decode）は v4.21 から変更ありません
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+v4.21 での変更点（Pi 側 / api.py）
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+・API_VERSION を "4.21" に更新（アプリの Admin → Update Pi で更新してください）
+・アプリの表示言語（X-App-Lang: ja/en）を受け取り、Pi からアプリへ返すメッセージ・ログを日本語／英語で切り替えます
+    - setup_fastapi_radio.sh / install_hamlib.sh / set_api_key.sh は環境変数 WRC_LANG=en で英語表示（未指定は日本語）
+・非選択側 VFO の周波数・モードを /radio/status の sub_freq / sub_mode / sub_label で返します
+    - Main/Sub 機（FTX-1 など）は 2波表示（M/S・S/M）のときのみ。A/B 機は FT-991 と、Hamlib で
+      VFO を切り替えずに読める（Targetable FREQ）機種のみ。読めない機種では空のままです
+・FT8 CQ AUTO：/1 などの複合コールの相手で進まない問題、RR73 の後に 73 を送らず終わることがある問題を修正
+・mfsk-core v0.16.2 → v0.17.0 に更新（mfsk-decode/Cargo.toml の tag を v0.17.0 に変更。Update Pi 後に自動再ビルド）
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+v4.20 での変更点（Pi 側 / api.py）
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+・API_VERSION を "4.20" に更新（アプリの Admin → Update Pi で更新してください）
+・APRS 受信デコーダを内蔵（DireWolf 不要・1200/9600bps）
+    - 受信方式を 自作／DireWolf／OFF から選択できます（/aprs_rx_decoder）
+    - ステレオで Main/Sub の両方をデコードするため、FTX-1 などで M/S 表示・Sub 別周波数でも受信できます
+    - デコーダ本体は api.py に埋め込まれており、起動時に ~/aprs_afsk1200.py として書き出されます（別配布不要）
+・VHF ACARS（131.450MHz）受信デコーダを内蔵（/acars/start・/acars/stream ほか。依存は numpy のみ）
+・rigctld の二重起動を防止（リグのオープン処理を排他化）
+・CW キーヤー中継（cw_bridge）が CAT／PTT と同じシリアルポートを指定された場合は起動しないよう修正
+・update_pi.sh（Mac 用・開発者向け）が create_api.sh も転送・実行するよう変更
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+v3.15 での変更点（Pi 側 / api.py）
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+・mfsk-core v0.13.0 → v0.13.1 に更新
+    - mfsk-decode/Cargo.toml の tag を v0.13.1 に変更
+
+・/admin/version に mfsk_version フィールドを追加
+    - api.py 内の _CARGO_TOML 定数からバージョン文字列を読み取って返す
+
+・API_VERSION を "3.15" に更新
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+v3.13 での変更点（Pi 側 / api.py）
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+・FT8 デコード深さパラメータの改善
+    - _ft8_decode_depth のデフォルトを 3（deep）→ 1（fast）に変更。
+      通常環境では fast（sync>=3.0, 75候補）で十分な精度と速度のバランスが取れる
+    - mfsk-decode の新 API（DecodeRequest / on_result）に対応し、
+      パラメータ名を --sic-rounds から --depth に変更
+    - 1=fast（sync>=3.0, 75候補）/ 2=normal（sync>=1.0, 200候補）/ 3=deep（sync>=0.5, 300候補）
+
+・PTT 音声送信の BrokenPipeError 対処
+    - aplay の早期終了時に stdin 書き込みで BrokenPipeError が発生するケースを
+      明示的に捕捉して「TX may be partial」として継続（クラッシュを防止）
+
+・setup_fastapi_radio.sh の改善
+    - libncurses5-dev → libncurses-dev（最新 Debian/Ubuntu の正式パッケージ名）
+    - apt インストールに curl を追加
+    - /usr/local/bin/rigctl を明示的に参照し、apt 版が混在してもバージョン判定が正確に
+    - ./configure に rpath を追加（-Wl,-rpath,/usr/local/lib）し、
+      apt 版 libhamlib（soname 同一）より /usr/local/lib を確実に優先
+    - venv 破損検出と修復ロジックを改善（OS 更新で Python が上がった場合も自動対応）
+    - Direwolf バイナリを自動検出（/usr/local/bin 優先, 次 apt 版）して systemd ExecStart に反映
+
+・mfsk-decode を mfsk-core v0.13.0 に更新
+    - v0.12.0 の DecodeResult/Decoder API から DecodeRequest/on_result パターンに移行
+    - FT4 デコードに同様の新 API を適用
+
+・API_VERSION を "3.13" に更新
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+スクリプトの役割
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+setup_fastapi_radio.sh  : Pi 環境構築（初回のみ）
+                          ※ create_api.sh を内部で自動実行するため
+                          ※ このスクリプト一発で FT8 を含む全機能が使える
+create_api.sh           : api.py・mfsk-decode・ft8_encode の更新（バージョンアップ時）
+                          ※ アプリの「Update Pi」ボタンはこのスクリプトを Pi に送って実行します
+set_api_key.sh          : API Key の設定・変更・削除
+setup_ft8_encode.sh     : FT8 TX 用バイナリビルド（FT8 TX を使う場合のみ）
+install_hamlib.sh       : Hamlib 4.7.x ソースビルド（アプリの「Update Hamlib」ボタン相当）
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ポート構成
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+8000  : メイン API（CAT 制御・APRS 制御・FT8 デコード結果 SSE）
+50000 : 音声ストリーミング専用（fastapi-audio）
+8888  : M5 Server UDP (NCM / WiFi)
+8889  : cw_bridge UDP クライアント受信ポート
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+① Raspberry Pi OS のインストール
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Raspberry Pi Imager でイメージを作成:
+  https://www.raspberrypi.com/software/
+
+  イメージ  : Raspberry Pi OS Lite (64bit)
+  Hostname  : raspizero（推奨）
+  ユーザー名: 任意（スクリプトはユーザー名に依存しません）
+  SSH       : 有効にする
+  SSID      : イメージ作成時に設定
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+② セットアップスクリプト実行（SSH の場合）
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  ssh <ユーザー名>@raspizero
+
+  SSH ログイン後、下記「③ セットアップスクリプト実行」のコマンドを貼り付けて実行してください。
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+② （別手順）GUI デスクトップからのセットアップ
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Raspberry Pi にモニター・キーボードを接続してデスクトップ環境で使う場合の手順です。
+  ※ Raspberry Pi OS Lite は GUI がありません。GUI を使う場合は Raspberry Pi OS（フル版）を
+     Raspberry Pi Imager で書き込んでください。
+
+  1. デスクトップで右クリック → "Open Terminal" または LXTerminal を起動
+  2. 下記「③ セットアップスクリプト実行」のコマンドをターミナルに貼り付けて実行
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+③ セットアップスクリプト実行
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+--- ネットワーク設定（任意・Raspberry Pi Zero 2W 推奨）---
+※ Raspberry Pi Zero 2W を使用する場合は、このスクリプトでネットワーク設定を行うことを推奨します
+wget https://raw.githubusercontent.com/ji1ore/M5CoreHamCAT/main/v4.22/RaspberryPiSetup/setup_netwk.sh
+chmod +x setup_netwk.sh
+bash setup_netwk.sh
+
+--- 環境構築（FT8 含む全機能セットアップ・UpdatePi 相当）---
+BASE=https://raw.githubusercontent.com/ji1ore/M5CoreHamCAT/main/v4.22/RaspberryPiSetup
+wget $BASE/setup_fastapi_radio.sh
+wget $BASE/create_api.sh
+wget $BASE/set_api_key.sh
+wget $BASE/api.py
+wget $BASE/cw_bridge.py
+chmod +x setup_fastapi_radio.sh create_api.sh set_api_key.sh
+sudo bash setup_fastapi_radio.sh
+
+  ※ sudo で実行してください（systemd サービス登録に必要）
+  ※ 完了後に sudo reboot で再起動してください
+  ※ インターネット接続が必要（Hamlib, Direwolf, Rust/mfsk-core をダウンロード）
+  ※ api.py を同じフォルダに置くことで「Update Pi」ボタンと同等の最新版が
+    初回から適用されます
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+④ 動作確認
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+サービス状態確認:
+  sudo systemctl status fastapi fastapi-audio direwolf
+
+ログ確認:
+  sudo journalctl -u fastapi -f
+  sudo journalctl -u fastapi-audio -f
+
+API バージョン確認:
+  curl http://localhost:8000/admin/version
+  （API Key を設定している場合は  -H "X-API-Key: あなたのキー"  を付けてください）
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+⑤ アプリ接続設定
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+アプリの RIG CONNECT 画面:
+  ホスト名  : raspizero（または IP アドレス）
+  API Port  : 8000
+  Audio Port: 50000
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+⑥ API Key 認証の設定（任意）
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+bash ~/set_api_key.sh あなたのシークレットキー
+bash ~/set_api_key.sh ""   # 無効化
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+⑦ FT8 TX 機能の有効化（任意・create_api.sh が自動ビルドに失敗した場合のみ）
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+FT8/FT4 送信を使う場合、通常は create_api.sh が ft8_encode を自動ビルドします。
+失敗した場合のみ手動で:
+  wget https://raw.githubusercontent.com/ji1ore/M5CoreHamCAT/main/v4.22/RaspberryPiSetup/setup_ft8_encode.sh
+  wget https://raw.githubusercontent.com/ji1ore/M5CoreHamCAT/main/v4.22/RaspberryPiSetup/ft8_encode_main.cpp
+  chmod +x setup_ft8_encode.sh
+  bash setup_ft8_encode.sh
+
+  ※ /usr/local/bin/ft8_encode バイナリがビルドされます（g++, cmake が必要）
+  ※ このバイナリがなくても FT8 受信・デコードは可能です
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+⑧ api.py の更新方法
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+【推奨】アプリの「Update Pi」ボタンで更新
+  v2.03 以降が動作中であれば、ボタン一発で最新 api.py に更新されます。
+  （api.py 送信 → create_api.sh 実行 → Pi 再起動 → mfsk-decode ビルド。Pi Zero では数分〜十数分）
+
+【GitHub から再取得】
+  Pi に SSH でログイン後:
+  wget -O ~/create_api.sh https://raw.githubusercontent.com/ji1ore/M5CoreHamCAT/main/v4.22/RaspberryPiSetup/create_api.sh
+  chmod +x ~/create_api.sh
+  sudo bash ~/create_api.sh
+
+【手動】scp で直接転送
+  scp api.py <ユーザー名>@raspizero:~/fastapi/api.py
+  ssh <ユーザー名>@raspizero "sudo systemctl restart fastapi fastapi-audio"
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+RTTY 送信について（v3.12 から変更なし）
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+・アプリ（Android / iOS）の RTTY 送信は Pi 経由の AFSK 音声送信です。リグをデータモード
+  （LSB/USB のデータ入力）に切り替え、PTT を ON にして音声を送出します
+・送信時のダイヤルオフセット（Mark トーン分、FT-991A では DATA SHIFT メニューの 1000 Hz 分）は
+  アプリ側で自動補正します。FT-991A の DATA SHIFT を 0 にしている場合は補正が合わなくなります
+・/radio/rtty_fsk_tx（シリアル DTR/RTS キーイング）は実験的エンドポイントで、アプリからは使用しません
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+cw_bridge.py の起動方法
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+USB-NCM モード (ATOM S3 Lite):
+  python3 ~/cw_bridge.py --mode ncm
+
+シリアルモード (ATOM Lite, 従来通り):
+  python3 ~/cw_bridge.py /dev/ttyUSB0

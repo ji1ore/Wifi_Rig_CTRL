@@ -60,6 +60,9 @@ This README has been refreshed to cover every device shipped in v2.20
 (M5Core2 / M5Core2 Tough / M5CoreS3SE / Android / iOS). Added a short M5Burner-style
 description for each M5 firmware, plus a new section (⑦) introducing WifiRigCTRL for iOS.
 
+2026/12/11
+v4.23 released — Neural-assisted CW decoding. CW: the app now bundles the open DeepCW model (e04/deepcw-engine, MIT) and runs it entirely on the device. The upper line shows the DSP copy at once (underlined) and replaces it with DeepCW's re-read of the same audio over a 12-second window (about 1 s later on Android; from about 12 s after decoding starts on iOS). Low-confidence text is gray; words that match a spot/log candidate and are confirmed by the audio are cyan. DSP decoding is also improved, with fewer misreads of J, 1, R, etc. Main screen: shows the selected station (callsign, POTA/SOTA ref, name) with a clear button. Smart HAMLOG: success check, STATION_CALLSIGN, connection-test reasons, batch pacing and 429 retry wait (Retry-After, or 60 s). URL scheme: wifirigctrl://setfreq is now a public specification (URL_SCHEME.md) and Android accepts it too (from SP2ALERT 1.39 or a browser). The Pi API stays at 4.22 and the M5 firmware stays at 4.21 — no Pi update needed. See ⑥⑦ for details.
+
 2026/12/03
 v4.22 released — Fixes the app no longer being able to connect to the Pi. Pi: after repeated RTTY RX disconnects and reconnects, the Pi's audio fan-out thread could deadlock with itself (a generator's cleanup ran on the same thread during garbage collection and tried to take the same lock again), exhausting the 40-thread pool used by synchronous API calls, so later connections (/rigs etc.) timed out after 10 s. The lock is now re-entrant, queue work no longer runs while holding it, subscribe waits are capped at 3 s, RTTY RX has a 1 s timeout, and the thread pool limit is raised to 100. Apps: Android / iOS only update the expected Pi API version and the displayed version. M5 firmware is unchanged (4.21). This release updates the Pi API to 4.22 (Admin → Update Pi required). See ⑥ and ⑦ for details.
 
@@ -230,7 +233,7 @@ Microphone capable of sending audio to the radio (e.g., wireless mic)
 
 ③ Setup Procedure (Raspberry Pi Zero 2W)
 Follow the instructions in:
-https://github.com/ji1ore/M5CoreHamCAT/blob/main/v4.22/RaspberryPiSetup/readme.txt
+https://github.com/ji1ore/Wifi_Rig_CTRL/blob/main/v4.23/RaspberryPiSetup/readme.txt
 
 Main steps:
 
@@ -255,10 +258,10 @@ from the desktop without SSH:
 Use M5Burner to write the firmware.
 
 Source code is available here, one folder per board:
-https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.22/M5CoreHamCAT_Core2Tough
-https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.22/M5CoreHamCAT_Core2
-https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.22/M5CoreHamCAT_CoreS3SE
-https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.22/M5CoreHamCAT_M5StopWatch
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.23/M5CoreHamCAT_Core2Tough
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.23/M5CoreHamCAT_Core2
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.23/M5CoreHamCAT_CoreS3SE
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.23/M5CoreHamCAT_M5StopWatch
 
 The source is intended to be compiled using PlatformIO on Visual Studio Code.
 
@@ -331,11 +334,26 @@ During this time, audio may drop for a few seconds.
 
 On M5Core2, you may need to press and hold slightly longer on the main screen.
 
-⑥ Android Version (Wifi_RIG_CTRL_ForAndroid v4.22)
+⑥ Android Version (Wifi_RIG_CTRL_ForAndroid v4.23)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Starting from v1.30, an Android smartphone app is available as an alternative to the M5CoreS3SE for remote rig control. (Latest: v4.22)
+Starting from v1.30, an Android smartphone app is available as an alternative to the M5CoreS3SE for remote rig control. (Latest: v4.23)
 No M5Core / Module Audio / Unit Encoder hardware is required.
 The Raspberry Pi setup is the same as for the M5Core version.
+
+● What's New in v4.23 (compared to v4.22)
+CW neural assist (DeepCW):
+- Bundles the open DeepCW model (e04/deepcw-engine, MIT) and runs it on the device (about 1 s later; runs on ONNX Runtime). The upper line shows the DSP copy at once (underlined) and replaces it with DeepCW's copy. Gray = low confidence, cyan = candidate confirmed by the audio, amber = word replaced by a candidate. The lower (green) line is the DSP copy
+DSP decoding:
+- Fewer dropped leading dits (J→O, 1→MM, R→N) and fewer misreads when the first element is stretched after silence. Stopped replacing weak words with dictionary words (orange)
+Main screen:
+- Shows the selected station (callsign, POTA/SOTA ref, name). The clear button clears the station on the main, CW TX and RTTY screens and the log pre-fill
+Smart HAMLOG:
+- Success = 2xx and status: created; STATION_CALLSIGN added to the ADIF; connection test tells the reason; batch sends paced at 0.6 s; on 429, waits for Retry-After (or 60 s) and retries up to 3 times
+Linking:
+- Supports the wifirigctrl://setfreq URL scheme (also from a browser), with the same behaviour as iOS: callsign/POTA/SOTA are filled even without a frequency, an empty mode means USB/LSB, the rig is tuned when it connects, FT8/FT4 opens the FT8 screen. The SP2ALERT broadcast now behaves the same way
+- Fixed the upper mode buttons becoming narrow after MEMSET or a mode change
+Pi / M5:
+- Pi API stays at 4.22 (no Pi update needed). M5 firmware stays at 4.21
 
 ● What's New in v4.22 (compared to v4.21)
 
@@ -1328,20 +1346,22 @@ For BLE CW relay (DualKey-BLE / RemoteKeyer-BLE):
 - Pair in Android Bluetooth settings (no OTG cable required)
 
 ● Installation
-Download and install the APK from the following GitHub folder:
-https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.22/M5CoreHamCAT_Android
+Install it from Google Play:
+https://play.google.com/store/apps/details?id=com.ji1ore.wifi_rig_ctrl
 
-  1. Download Wifi_RIG_CTRL_v4.22.apk
-  2. Enable "Install unknown apps" in Android settings
-  3. Tap the APK to install
+To install from the APK instead, download Wifi_RIG_CTRL_v4.23.apk from the folder below,
+enable "Install unknown apps" in Android settings, and tap the APK to install.
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.23/M5CoreHamCAT_Android
+(v4.23 bundles DeepCW, so the APK is about 60 MB.)
 
-Source code is published in the same folder as Wifi_RIG_CTRL_Android_v4.22_src.zip
+Source code is published as Wifi_RIG_CTRL_Android_v4.23_src.zip in the following folder:
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.23/M5CoreHamCAT_Android
 (unzip and open in Android Studio to build).
 The zip also bundles the core sources of ft8_lib (kgoba/ft8_lib, MIT license) and kissfft (BSD-3-Clause) used by the JNI module. As of v3.32, the GPL-3.0 mfsk-core has been removed from the app itself and on-device FT8/FT4 is unified on ft8_lib (mfsk-core is used only server-side on the Raspberry Pi).
 
 ● Raspberry Pi Setup
 Follow the same setup procedure as for the M5Core version.
-https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.22/RaspberryPiSetup
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.23/RaspberryPiSetup
 
 Upgrading from v2.03 or later: use the "Update" → "Update Pi" button in the app
 Hamlib 4.7.2 (added in v2.12): use the "Update" → "Update Hamlib" button in the app
@@ -1351,20 +1371,34 @@ Upgrading from v2.02 or earlier: first-time manual scp required
 
 ● Remote Access from Outside Home (WireGuard VPN)
 If connecting from outside your home network (e.g., via mobile data), WireGuard setup is required.
-https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.22/WireGuard
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.23/WireGuard
 (v3.19 adds a ufw allow rule for UDP 5001, used for device discovery. If ufw is already configured,
  re-run WireGuard setup after updating the Pi to the latest api.py.)
 
-⑦ iOS Version (WifiRigCTRL for iOS v4.22)
+⑦ iOS Version (WifiRigCTRL for iOS v4.23)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 An iPhone/iPad app that offers the same kind of remote rig control as the M5CoreS3SE,
-with source published on GitHub since v2.17 (latest: v4.22).
+with source published on GitHub since v2.17 (latest: v4.23).
 As with the Android app, no M5Core / Module Audio / Unit Encoder hardware is required.
 Raspberry Pi setup is identical to the M5Core and Android versions.
 
 ● App Store status
 Available on the App Store: https://apps.apple.com/jp/app/wifi-rig-ctrl/id6788414941
 You can also build it from source with Xcode (see "Build" below).
+
+● What's New in v4.23 (compared to v4.22)
+CW neural assist (DeepCW):
+- Bundles the open DeepCW model (e04/deepcw-engine, MIT) and runs it on the device (from about 12 s after decoding starts; runs on Core ML). The upper line shows the DSP copy at once (underlined) and replaces it with DeepCW's copy. Gray = low confidence, cyan = candidate confirmed by the audio, amber = word replaced by a candidate. The lower (green) line is the DSP copy
+DSP decoding:
+- Fewer dropped leading dits (J→O, 1→MM, R→N) and fewer misreads when the first element is stretched after silence. Stopped replacing weak words with dictionary words (orange)
+Main screen:
+- Shows the selected station (callsign, POTA/SOTA ref, name). The clear button clears the station on the main, CW TX and RTTY screens and the log pre-fill
+Smart HAMLOG:
+- Success = 2xx and status: created; STATION_CALLSIGN added to the ADIF; connection test tells the reason; batch sends paced at 0.6 s; on 429, waits for Retry-After (or 60 s) and retries up to 3 times
+Linking:
+- The wifirigctrl://setfreq URL scheme is now a public specification (URL_SCHEME.md)
+Pi / M5:
+- Pi API stays at 4.22 (no Pi update needed). M5 firmware stays at 4.21
 
 ● What's New in v4.22 (compared to v4.21)
 
@@ -1897,26 +1931,26 @@ For BLE CW relay (DualKey-BLE / RemoteKeyer-BLE):
 
 ● Source Code / Build
 Source is published in the following GitHub folder:
-https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.22/M5CoreHamCAT_iOS
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.23/M5CoreHamCAT_iOS
 
-Source is packaged as WifiRigCTRL_iOS_v4.21_src.zip
+Source is packaged as WifiRigCTRL_iOS_v4.23_src.zip
 (README.md / LICENSES.md / PRIVACY_POLICY are also available outside the zip).
 
-  1. Download and unzip WifiRigCTRL_iOS_v4.21_src.zip
+  1. Download and unzip WifiRigCTRL_iOS_v4.23_src.zip
   2. Open WifiRigCTRL_iOS.xcodeproj in Xcode 15 or later
   3. Set your developer account under Signing & Capabilities
   4. Set the target device to iPhone / iPad and build
 
-No external library dependencies (no Swift Package Manager / CocoaPods).
+Uses Citadel (SSH client, MIT) via Swift Package Manager; Xcode fetches it on the first build. No CocoaPods. The CW neural model (DeepCW, MIT) is bundled in Core ML format.
 
 ● Raspberry Pi Setup
 Follow the same setup procedure as for the M5Core and Android versions.
-https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.22/RaspberryPiSetup
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.23/RaspberryPiSetup
 
 ● Remote Access from Outside Home (WireGuard VPN)
 As with the Android version, WireGuard setup is required to connect from outside your
 home network.
-https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.22/WireGuard
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.23/WireGuard
 
 2026/10/7
 --

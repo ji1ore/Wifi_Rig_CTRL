@@ -54,6 +54,9 @@ readmeを最新化し、Ver2.20対応の全デバイス（M5Core2 / M5Core2 Toug
 網羅する内容に更新しました。M5の各機種紹介文（M5Burner掲載用）、およびiOS版（WifiRigCTRL for iOS）の
 案内（⑦）を追加しています。
 --
+2026/12/11
+Ver4.23にて、CW受信デコードにニューラル補完（DeepCW）を追加しました。【CW】公開モデル DeepCW（e04/deepcw-engine、MIT）をアプリに同梱し、端末内だけで動かします。上の段は DSP の読みを下線付きですぐに出し、DeepCW が同じ音声を 12 秒の範囲で読み直した結果で置き換えます（Android は約1秒後、iOS はデコード開始から約12秒後から）。自信の低い文字は灰色、スポット・ログの候補で音声でも確認できた語は水色で表示します。DSP デコードも改善し、J・1・R などの読み違いを減らしました。【メイン画面】選択中の相手（コールサイン・POTA/SOTA 番号・名称）を表示し、クリアボタンでまとめて消せます。【Smart HAMLOG】送信成功の判定、STATION_CALLSIGN の追加、接続テストの理由表示、まとめて送るときの間隔と 429 の再送待ち（Retry-After、ない場合は 60 秒）を整えました。【URL スキーム】wifirigctrl://setfreq を公開仕様にし（URL_SCHEME.md）、Android でも受け付けるようにしました（SP2ALERT 1.39 以降・ブラウザから連携）。Pi API は 4.22 のまま、M5 のファームウェアは 4.21 のままで、Pi の更新は不要です。主な変更点は⑥⑦を参照ください。
+
 2026/12/03
 Ver4.22にて、Piに接続できなくなる問題を修正しました。【Pi】RTTY受信の切断・再接続を繰り返すと、Piの音声配信スレッドが自分自身とロック待ちになり（GCで同じスレッド上にジェネレータの後始末が走り、同じロックを二重に取りに行く）、同期API用のスレッドプール（40本）が使い切られて、以後の接続（/rigs など）が10秒でタイムアウトしていました。ロックを再入可能にし、ロック保持中のキュー操作をやめ、購読待ちに3秒の上限を設け、RTTY受信の待ち受けに1秒のタイムアウトを追加し、スレッドプール上限を100に拡大しました。【アプリ】Android / iOS は期待するPi APIバージョンと表示バージョンの更新のみです。M5のファームウェアは4.21のまま変更ありません。本バージョンは Pi API を 4.22 に更新します（Admin → Update Pi が必要）。主な変更点は⑥⑦を参照ください。
 
@@ -195,7 +198,7 @@ APRS動作のために
 ・無線機に音声を飛ばせるマイク(ラジオマイク等)
 
 ③セットアップ手順(Raspberry Pi Zero2W)
-https://github.com/ji1ore/M5CoreHamCAT/blob/main/v4.22/RaspberryPiSetup/readme.txt
+https://github.com/ji1ore/Wifi_Rig_CTRL/blob/main/v4.23/RaspberryPiSetup/readme.txt
 を参照してセットアップを行ってください(verに応じたフォルダを参照ください)。
 主な手順は以下の通りです。
 ・Raspberry Pi Imagerのインストール
@@ -212,10 +215,10 @@ https://github.com/ji1ore/M5CoreHamCAT/blob/main/v4.22/RaspberryPiSetup/readme.t
 ④セットアップ手順(M5CoreS3SE/M5Core2/M5Core2 Tough/M5 Stopwatch)
 M5CoreS3SE/M5Core2/M5Core2 Tough/M5Stopwatchでは、M5Burnerを用いてファームウェアの読み込みを行ってください。
 Git上の以下フォルダにソースは機種別に公開します。
-https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.22/M5CoreHamCAT_Core2Tough
-https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.22/M5CoreHamCAT_Core2
-https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.22/M5CoreHamCAT_CoreS3SE
-https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.22/M5CoreHamCAT_M5StopWatch
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.23/M5CoreHamCAT_Core2Tough
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.23/M5CoreHamCAT_Core2
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.23/M5CoreHamCAT_CoreS3SE
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.23/M5CoreHamCAT_M5StopWatch
 ソースはVisual Studio Code上のPlatformI/O上でのコンパイルを前提にしています。
 
 ●各機種の紹介文（M5Burner掲載用）
@@ -269,12 +272,27 @@ CATデバイスの選択を間違えると接続できませんのでご注意�
 音声は遅延防止のために10分ごとに再接続しています。そのタイミングで数秒聞こえなくなりますのでご了承ください。
 M5Core2の場合、メイン画面上の操作を長押し気味にする必要があります。
 
-⑥ Android版について（Wifi_RIG_CTRL_ForAndroid v4.22）
+⑥ Android版について（Wifi_RIG_CTRL_ForAndroid v4.23）
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 M5CoreS3SE の代わりに Android スマートフォンでリグをリモート制御できる
-アプリを v1.30 より公開しています（最新版：v4.22）。
+アプリを v1.30 より公開しています（最新版：v4.23）。
 M5Core/Module Audio/Unit Encoder 等のハードウェアは不要です。
 Raspberry Pi のセットアップは M5Core 版と共通です。
+
+●v4.23 の変更点（v4.22 との比較）
+【CW ニューラル補完（DeepCW）】
+・公開モデル DeepCW（e04/deepcw-engine、MIT）を同梱し端末内で実行（約1秒後。ONNX Runtime で実行）。上の段は DSP の読み（下線）をすぐ出し、DeepCW の読みで置き換え。灰色＝自信が低い、水色＝候補が音声でも確認できた語、琥珀色＝候補に読み替えた語。下の段（緑）は DSP
+【DSP デコード】
+・先頭の短点の取りこぼし（J→O、1→MM、R→N）と、無信号後の先頭要素の引き伸ばしによる読み違いを減らした。弱い信号の語を辞書語に置き換える処理（オレンジ表示）を停止
+【メイン画面】
+・選択中の相手（コールサイン・POTA/SOTA 番号・名称）を表示。クリアボタンでメイン・CW TX・RTTY の相手とログのプリフィルをまとめて消去
+【Smart HAMLOG】
+・成功判定を 2xx かつ status: created に、ADIF に STATION_CALLSIGN を追加、接続テストで理由を出し分け、まとめて送るときは 0.6 秒間隔・429 は Retry-After（ない場合 60 秒）待って最大 3 回再送
+【連携】
+・URL スキーム wifirigctrl://setfreq に対応（ブラウザからも可。動きは iOS と同じ：周波数がなくてもコール・POTA・SOTA を入れる／モード空は USB・LSB／リグ未接続なら接続時に合わせる／FT8・FT4 は FT8 画面へ）。SP2ALERT 向けブロードキャストも同じ動きに
+・MEMSET やモード変更のあと上段のモードボタンが細くなる問題を修正
+【Pi・M5】
+・Pi API は 4.22 のまま（Update Pi 不要）。M5 ファームウェアは 4.21 のまま
 
 ●v4.22 の変更点（v4.21 との比較）
 【Pi 接続の修正（Pi 側）】
@@ -1160,20 +1178,22 @@ BLE CW中継を使う場合（DualKey-BLE / RemoteKeyer-BLE）:
 ・Android の Bluetooth 設定でペアリング（OTG ケーブル不要）
 
 ●インストール手順
-GitHub の以下フォルダから APK をダウンロードしてインストールしてください。
-https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.22/M5CoreHamCAT_Android
+Google Play からインストールしてください。
+https://play.google.com/store/apps/details?id=com.ji1ore.wifi_rig_ctrl
 
-  1. Wifi_RIG_CTRL_v4.22.apk をダウンロード
-  2. Android の設定から「提供元不明のアプリ」を許可
-  3. APK をタップしてインストール
+APK から入れる場合は、以下フォルダの Wifi_RIG_CTRL_v4.23.apk をダウンロードし、
+Android の設定で「提供元不明のアプリ」を許可してから APK をタップしてインストールしてください。
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.23/M5CoreHamCAT_Android
+（v4.23 は DeepCW を同梱したため APK が約 60MB あります）
 
-ソースコードは同フォルダの Wifi_RIG_CTRL_Android_v4.22_src.zip として公開しています
+ソースコードは以下フォルダの Wifi_RIG_CTRL_Android_v4.23_src.zip として公開しています
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.23/M5CoreHamCAT_Android
 （展開して Android Studio で開けばビルド可能）。
 zip には JNI 用の ft8_lib（kgoba/ft8_lib、MIT ライセンス）と kissfft（BSD-3-Clause）のコアソースも同梱しています。v3.32 より、GPL-3.0 の mfsk-core はアプリ本体から除去し、端末内蔵 FT8/FT4 は ft8_lib に統一しました（mfsk-core は Raspberry Pi サーバー側でのみ使用）。
 
 ●Raspberry Pi セットアップ
 M5Core 版と同じ手順でセットアップしてください。
-https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.22/RaspberryPiSetup
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.23/RaspberryPiSetup
 
 v2.03 以降からのアップグレード: アプリの「Update」→「Update Pi」ボタンで自動更新
 v2.12 から Hamlib 4.7.2 対応: アプリの「Update」→「Update Hamlib」ボタンで追加インストール
@@ -1183,20 +1203,34 @@ v2.02 以前からのアップグレード: 初回のみ手動 scp が必要
 
 ●外出先からの接続（WireGuard VPN）
 モバイル回線など自宅外から接続する場合は WireGuard のセットアップが必要です。
-https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.22/WireGuard
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.23/WireGuard
 （v3.19 で ufw ファイアウォールにデバイス発見用 UDP 5001 の許可を追加。既に ufw 設定済みの場合は
 　最新 api.py 反映後に WireGuard 設定を再実行してください）
 
-⑦ iOS版について（WifiRigCTRL for iOS v4.22）
+⑦ iOS版について（WifiRigCTRL for iOS v4.23）
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 M5CoreS3SE の代わりに iPhone / iPad でリグをリモート制御できるアプリです。
-v2.17 よりソースコードをGitHubで公開しています（最新版：v4.22）。
+v2.17 よりソースコードをGitHubで公開しています（最新版：v4.23）。
 Android版と同様、M5Core/Module Audio/Unit Encoder 等のハードウェアは不要です。
 Raspberry Pi のセットアップは M5Core版・Android版と共通です。
 
 ●App Storeでの配信について
 App Store で配信中です: https://apps.apple.com/jp/app/wifi-rig-ctrl/id6788414941
 ソースコードから Xcode でビルドして使うこともできます（下記「ビルド方法」参照）。
+
+●v4.23 の変更点（v4.22 との比較）
+【CW ニューラル補完（DeepCW）】
+・公開モデル DeepCW（e04/deepcw-engine、MIT）を同梱し端末内で実行（iOS はデコード開始から約12秒後から。Core ML で実行）。上の段は DSP の読み（下線）をすぐ出し、DeepCW の読みで置き換え。灰色＝自信が低い、水色＝候補が音声でも確認できた語、琥珀色＝候補に読み替えた語。下の段（緑）は DSP
+【DSP デコード】
+・先頭の短点の取りこぼし（J→O、1→MM、R→N）と、無信号後の先頭要素の引き伸ばしによる読み違いを減らした。弱い信号の語を辞書語に置き換える処理（オレンジ表示）を停止
+【メイン画面】
+・選択中の相手（コールサイン・POTA/SOTA 番号・名称）を表示。クリアボタンでメイン・CW TX・RTTY の相手とログのプリフィルをまとめて消去
+【Smart HAMLOG】
+・成功判定を 2xx かつ status: created に、ADIF に STATION_CALLSIGN を追加、接続テストで理由を出し分け、まとめて送るときは 0.6 秒間隔・429 は Retry-After（ない場合 60 秒）待って最大 3 回再送
+【連携】
+・URL スキーム wifirigctrl://setfreq を公開仕様に（URL_SCHEME.md）
+【Pi・M5】
+・Pi API は 4.22 のまま（Update Pi 不要）。M5 ファームウェアは 4.21 のまま
 
 ●v4.22 の変更点（v4.21 との比較）
 【Pi 接続の修正（Pi 側）】
@@ -1631,25 +1665,25 @@ BLE CW中継を使う場合（DualKey-BLE / RemoteKeyer-BLE）:
 
 ●ソースコード・ビルド方法
 GitHub の以下フォルダにソースを公開しています。
-https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.22/M5CoreHamCAT_iOS
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.23/M5CoreHamCAT_iOS
 
-ソースは WifiRigCTRL_iOS_v4.21_src.zip にまとめています
+ソースは WifiRigCTRL_iOS_v4.23_src.zip にまとめています
 （README.md / LICENSES.md / PRIVACY_POLICY は zip の外にもあります）。
 
-  1. WifiRigCTRL_iOS_v4.21_src.zip をダウンロードして展開
+  1. WifiRigCTRL_iOS_v4.23_src.zip をダウンロードして展開
   2. Xcode 15 以上で WifiRigCTRL_iOS.xcodeproj を開く
   3. Signing & Capabilities で開発者アカウントを設定
   4. ターゲットデバイスを iPhone / iPad に設定してビルド
 
-外部ライブラリへの依存はありません（Swift Package Manager / CocoaPods 不使用）。
+Swift Package Manager で Citadel（SSH クライアント、MIT）を使用します（初回ビルド時に Xcode が取得）。CocoaPods は不使用。CW のニューラルモデル（DeepCW、MIT）は Core ML 形式でアプリに同梱しています。
 
 ●Raspberry Pi セットアップ
 M5Core版・Android版と同じ手順でセットアップしてください。
-https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.22/RaspberryPiSetup
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.23/RaspberryPiSetup
 
 ●外出先からの接続（WireGuard VPN）
 Android版と同様、自宅外から接続する場合は WireGuard のセットアップが必要です。
-https://github.com/ji1ore/M5CoreHamCAT/tree/main/v4.22/WireGuard
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.23/WireGuard
 
 2026/10/7
 以上。

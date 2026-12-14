@@ -60,6 +60,9 @@ This README has been refreshed to cover every device shipped in v2.20
 (M5Core2 / M5Core2 Tough / M5CoreS3SE / Android / iOS). Added a short M5Burner-style
 description for each M5 firmware, plus a new section (⑦) introducing WifiRigCTRL for iOS.
 
+2026/12/14
+v4.24 released — Faster DeepCW commits and mfsk-core 0.18.0. CW: DeepCW now re-reads the audio over an 8-second window (was 12) every 0.5 s, so its copy settles about 1–2 s behind the DSP copy — about 1.5 s sooner than before. On 7 test streams (recordings and synthetic signals) the average copy accuracy went from 77.2% to 78.2%. On iOS the Core ML model was rebuilt for 8-second input, and DeepCW's copy starts about 8 s after decoding starts (was about 12 s). FT8: the mfsk-core web component the app uses in CI-V direct mode (by JL1NIE) moves to the 0.18.0 snapshot, and mfsk-core on the Raspberry Pi is updated to 0.18.0 too. The Pi version display (About) now shows the mfsk-core version that was actually built. This release updates the Pi API to 4.24 (Admin → Update Pi required after updating the app; rebuilding the FT8 decoder takes 15–30 minutes). M5 firmware stays at 4.21. See ⑥ and ⑦ for details.
+
 2026/12/11
 v4.23 released — Neural-assisted CW decoding. CW: the app now bundles the open DeepCW model (e04/deepcw-engine, MIT) and runs it entirely on the device. The upper line shows the DSP copy at once (underlined) and replaces it with DeepCW's re-read of the same audio over a 12-second window (about 1 s later on Android; from about 12 s after decoding starts on iOS). Low-confidence text is gray; words that match a spot/log candidate and are confirmed by the audio are cyan. DSP decoding is also improved, with fewer misreads of J, 1, R, etc. Main screen: shows the selected station (callsign, POTA/SOTA ref, name) with a clear button. Smart HAMLOG: success check, STATION_CALLSIGN, connection-test reasons, batch pacing and 429 retry wait (Retry-After, or 60 s). URL scheme: wifirigctrl://setfreq is now a public specification (URL_SCHEME.md) and Android accepts it too (from SP2ALERT 1.39 or a browser). The Pi API stays at 4.22 and the M5 firmware stays at 4.21 — no Pi update needed. See ⑥⑦ for details.
 
@@ -233,7 +236,7 @@ Microphone capable of sending audio to the radio (e.g., wireless mic)
 
 ③ Setup Procedure (Raspberry Pi Zero 2W)
 Follow the instructions in:
-https://github.com/ji1ore/Wifi_Rig_CTRL/blob/main/v4.23/RaspberryPiSetup/readme.txt
+https://github.com/ji1ore/Wifi_Rig_CTRL/blob/main/v4.24/RaspberryPiSetup/readme.txt
 
 Main steps:
 
@@ -258,10 +261,10 @@ from the desktop without SSH:
 Use M5Burner to write the firmware.
 
 Source code is available here, one folder per board:
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.23/M5CoreHamCAT_Core2Tough
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.23/M5CoreHamCAT_Core2
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.23/M5CoreHamCAT_CoreS3SE
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.23/M5CoreHamCAT_M5StopWatch
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.24/M5CoreHamCAT_Core2Tough
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.24/M5CoreHamCAT_Core2
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.24/M5CoreHamCAT_CoreS3SE
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.24/M5CoreHamCAT_M5StopWatch
 
 The source is intended to be compiled using PlatformIO on Visual Studio Code.
 
@@ -334,11 +337,20 @@ During this time, audio may drop for a few seconds.
 
 On M5Core2, you may need to press and hold slightly longer on the main screen.
 
-⑥ Android Version (Wifi_RIG_CTRL_ForAndroid v4.23)
+⑥ Android Version (Wifi_RIG_CTRL_ForAndroid v4.24)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Starting from v1.30, an Android smartphone app is available as an alternative to the M5CoreS3SE for remote rig control. (Latest: v4.23)
+Starting from v1.30, an Android smartphone app is available as an alternative to the M5CoreS3SE for remote rig control. (Latest: v4.24)
 No M5Core / Module Audio / Unit Encoder hardware is required.
 The Raspberry Pi setup is the same as for the M5Core version.
+
+● What's New in v4.24 (compared to v4.23)
+CW neural assist (DeepCW):
+- DeepCW now re-reads over an 8-second window (was 12 s) every 0.5 s (was 1 s), settling about 1–2 s behind the DSP (about 1.5 s sooner). Average accuracy on 7 test streams (recordings and synthetic): 77.2% → 78.2%
+FT8:
+- The mfsk-core web component used in CI-V direct mode moves to the 0.18.0 snapshot (v1-69736292f67c3fad); the SHA-256 check before loading uses the new values
+- mfsk-core on the Pi is updated to 0.18.0 too. About shows the mfsk-core version actually built on the Pi ("not built" if none)
+Pi / M5:
+- Pi API updated to 4.24 (Admin → Update Pi required after updating the app; rebuilding the FT8 decoder takes 15–30 minutes). M5 firmware stays at 4.21
 
 ● What's New in v4.23 (compared to v4.22)
 CW neural assist (DeepCW):
@@ -1349,19 +1361,19 @@ For BLE CW relay (DualKey-BLE / RemoteKeyer-BLE):
 Install it from Google Play:
 https://play.google.com/store/apps/details?id=com.ji1ore.wifi_rig_ctrl
 
-To install from the APK instead, download Wifi_RIG_CTRL_v4.23.apk from the folder below,
+To install from the APK instead, download Wifi_RIG_CTRL_v4.24.apk from the folder below,
 enable "Install unknown apps" in Android settings, and tap the APK to install.
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.23/M5CoreHamCAT_Android
-(v4.23 bundles DeepCW, so the APK is about 60 MB.)
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.24/M5CoreHamCAT_Android
+(Since v4.23 the app bundles DeepCW, so the APK is about 60 MB.)
 
-Source code is published as Wifi_RIG_CTRL_Android_v4.23_src.zip in the following folder:
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.23/M5CoreHamCAT_Android
+Source code is published as Wifi_RIG_CTRL_Android_v4.24_src.zip in the following folder:
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.24/M5CoreHamCAT_Android
 (unzip and open in Android Studio to build).
 The zip also bundles the core sources of ft8_lib (kgoba/ft8_lib, MIT license) and kissfft (BSD-3-Clause) used by the JNI module. As of v3.32, the GPL-3.0 mfsk-core has been removed from the app itself and on-device FT8/FT4 is unified on ft8_lib (mfsk-core is used only server-side on the Raspberry Pi).
 
 ● Raspberry Pi Setup
 Follow the same setup procedure as for the M5Core version.
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.23/RaspberryPiSetup
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.24/RaspberryPiSetup
 
 Upgrading from v2.03 or later: use the "Update" → "Update Pi" button in the app
 Hamlib 4.7.2 (added in v2.12): use the "Update" → "Update Hamlib" button in the app
@@ -1371,20 +1383,29 @@ Upgrading from v2.02 or earlier: first-time manual scp required
 
 ● Remote Access from Outside Home (WireGuard VPN)
 If connecting from outside your home network (e.g., via mobile data), WireGuard setup is required.
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.23/WireGuard
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.24/WireGuard
 (v3.19 adds a ufw allow rule for UDP 5001, used for device discovery. If ufw is already configured,
  re-run WireGuard setup after updating the Pi to the latest api.py.)
 
-⑦ iOS Version (WifiRigCTRL for iOS v4.23)
+⑦ iOS Version (WifiRigCTRL for iOS v4.24)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 An iPhone/iPad app that offers the same kind of remote rig control as the M5CoreS3SE,
-with source published on GitHub since v2.17 (latest: v4.23).
+with source published on GitHub since v2.17 (latest: v4.24).
 As with the Android app, no M5Core / Module Audio / Unit Encoder hardware is required.
 Raspberry Pi setup is identical to the M5Core and Android versions.
 
 ● App Store status
 Available on the App Store: https://apps.apple.com/jp/app/wifi-rig-ctrl/id6788414941
 You can also build it from source with Xcode (see "Build" below).
+
+● What's New in v4.24 (compared to v4.23)
+CW neural assist (DeepCW):
+- DeepCW now re-reads over an 8-second window (was 12 s) every 0.5 s (was 1 s), settling about 1–2 s behind the DSP (about 1.5 s sooner). The Core ML model was rebuilt for 8-second input; DeepCW's copy starts about 8 s after decoding starts (was about 12 s). Average accuracy on 7 test streams (recordings and synthetic): 77.2% → 78.2%
+FT8:
+- The mfsk-core web component used in CI-V direct mode moves to the 0.18.0 snapshot (v1-69736292f67c3fad); the SHA-256 check before loading uses the new values
+- mfsk-core on the Pi is updated to 0.18.0 too. About shows the mfsk-core version actually built on the Pi ("not built" if none)
+Pi / M5:
+- Pi API updated to 4.24 (Admin → Update Pi required after updating the app; rebuilding the FT8 decoder takes 15–30 minutes). M5 firmware stays at 4.21
 
 ● What's New in v4.23 (compared to v4.22)
 CW neural assist (DeepCW):
@@ -1931,12 +1952,12 @@ For BLE CW relay (DualKey-BLE / RemoteKeyer-BLE):
 
 ● Source Code / Build
 Source is published in the following GitHub folder:
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.23/M5CoreHamCAT_iOS
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.24/M5CoreHamCAT_iOS
 
-Source is packaged as WifiRigCTRL_iOS_v4.23_src.zip
+Source is packaged as WifiRigCTRL_iOS_v4.24_src.zip
 (README.md / LICENSES.md / PRIVACY_POLICY are also available outside the zip).
 
-  1. Download and unzip WifiRigCTRL_iOS_v4.23_src.zip
+  1. Download and unzip WifiRigCTRL_iOS_v4.24_src.zip
   2. Open WifiRigCTRL_iOS.xcodeproj in Xcode 15 or later
   3. Set your developer account under Signing & Capabilities
   4. Set the target device to iPhone / iPad and build
@@ -1945,12 +1966,12 @@ Uses Citadel (SSH client, MIT) via Swift Package Manager; Xcode fetches it on th
 
 ● Raspberry Pi Setup
 Follow the same setup procedure as for the M5Core and Android versions.
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.23/RaspberryPiSetup
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.24/RaspberryPiSetup
 
 ● Remote Access from Outside Home (WireGuard VPN)
 As with the Android version, WireGuard setup is required to connect from outside your
 home network.
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.23/WireGuard
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.24/WireGuard
 
 2026/10/7
 --

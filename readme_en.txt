@@ -60,6 +60,9 @@ This README has been refreshed to cover every device shipped in v2.20
 (M5Core2 / M5Core2 Tough / M5CoreS3SE / Android / iOS). Added a short M5Burner-style
 description for each M5 firmware, plus a new section (⑦) introducing WifiRigCTRL for iOS.
 
+2026/12/21
+v4.25 released — CW auto reply and an FT8 fix. CW auto reply: AUTO RUN / AUTO HUNT on the CW transmit screen answer simple QSOs from the received decode. RUN calls CQ, sends a report to the station that answers and, after their confirmation, sends TU and logs the QSO. HUNT calls the station in the DX field (or, if it is empty, the station calling CQ) with "<my call> K" and closes with TU 73 after the report exchange. Uncertain callsigns are asked back with a partial call + ? or QRZ?; QSOs that needed asking back are logged as "check" and are not sent out automatically. Use it only while you are watching — it stops after 10 minutes without your input. CW: a DX button puts the other station's callsign before "UR 599", and long-pressing a cyan callsign in the decode puts it in the DX field. On Android, tapping the S-meter opens a CW skimmer that decodes several signals in the passband at once. Spots: spots whose comment says QRT get a red QRT mark and are dimmed. FT8: via the Pi, a transmission running over the period boundary made the Pi skip the other station's reply period, so the QSO could repeat the same message; it now keeps recording and decodes the reply, and a late-starting transmission is trimmed at the head so it ends within its period. In CI-V direct mode the next message is decided from the fast decoder during a QSO. F2A: fixed CW on FM (F2A) transmission sometimes not ending on Android. This version updates the Pi API to 4.25 (run Admin → Update Pi after updating the app; mfsk-core stays at 0.18.0). M5 firmware stays at 4.21. See ⑥⑦ for details.
+
 2026/12/14
 v4.24 released — Faster DeepCW commits and mfsk-core 0.18.0. CW: DeepCW now re-reads the audio over an 8-second window (was 12) every 0.5 s, so its copy settles about 1–2 s behind the DSP copy — about 1.5 s sooner than before. On 7 test streams (recordings and synthetic signals) the average copy accuracy went from 77.2% to 78.2%. On iOS the Core ML model was rebuilt for 8-second input, and DeepCW's copy starts about 8 s after decoding starts (was about 12 s). FT8: the mfsk-core web component the app uses in CI-V direct mode (by JL1NIE) moves to the 0.18.0 snapshot, and mfsk-core on the Raspberry Pi is updated to 0.18.0 too. The Pi version display (About) now shows the mfsk-core version that was actually built. This release updates the Pi API to 4.24 (Admin → Update Pi required after updating the app; rebuilding the FT8 decoder takes 15–30 minutes). M5 firmware stays at 4.21. See ⑥ and ⑦ for details.
 
@@ -236,7 +239,7 @@ Microphone capable of sending audio to the radio (e.g., wireless mic)
 
 ③ Setup Procedure (Raspberry Pi Zero 2W)
 Follow the instructions in:
-https://github.com/ji1ore/Wifi_Rig_CTRL/blob/main/v4.24/RaspberryPiSetup/readme.txt
+https://github.com/ji1ore/Wifi_Rig_CTRL/blob/main/v4.25/RaspberryPiSetup/readme.txt
 
 Main steps:
 
@@ -261,10 +264,10 @@ from the desktop without SSH:
 Use M5Burner to write the firmware.
 
 Source code is available here, one folder per board:
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.24/M5CoreHamCAT_Core2Tough
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.24/M5CoreHamCAT_Core2
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.24/M5CoreHamCAT_CoreS3SE
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.24/M5CoreHamCAT_M5StopWatch
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.25/M5CoreHamCAT_Core2Tough
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.25/M5CoreHamCAT_Core2
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.25/M5CoreHamCAT_CoreS3SE
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.25/M5CoreHamCAT_M5StopWatch
 
 The source is intended to be compiled using PlatformIO on Visual Studio Code.
 
@@ -337,11 +340,34 @@ During this time, audio may drop for a few seconds.
 
 On M5Core2, you may need to press and hold slightly longer on the main screen.
 
-⑥ Android Version (Wifi_RIG_CTRL_ForAndroid v4.24)
+⑥ Android Version (Wifi_RIG_CTRL_ForAndroid v4.25)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Starting from v1.30, an Android smartphone app is available as an alternative to the M5CoreS3SE for remote rig control. (Latest: v4.24)
+Starting from v1.30, an Android smartphone app is available as an alternative to the M5CoreS3SE for remote rig control. (Latest: v4.25)
 No M5Core / Module Audio / Unit Encoder hardware is required.
 The Raspberry Pi setup is the same as for the M5Core version.
+
+● What's New in v4.25 (compared to v4.24)
+[CW auto reply (new)]
+- AUTO RUN / AUTO HUNT / AUTO STOP / TEXT on the CW transmit screen answer simple QSOs automatically from the received decode
+- RUN: calls CQ, sends a report ("<call> UR 599 ... BK") to the station that answers, and after their "R TU / 599" sends "TU <my call>" and logs the QSO. A closing "TU TU 73 EE" from the other side starts the next CQ right away
+- HUNT: when the station in the DX field (or, if it is empty, the station calling CQ) is ready, calls it with "<my call> K" and closes with "TU 73" after the report exchange
+- Uncertain callsigns are asked back with a partial call + "?" or "QRZ?". DeepCW's copy is used in the decision too
+- QSOs that needed asking back are logged as "check" and are not sent to eQSL / Smart HAMLOG automatically
+- Use it only while you are watching: it stops after 10 minutes without your input and pauses for confirmation after 10 automatic QSOs. Long-press the status line to see its decision log
+[CW]
+- DX button: puts the other station's callsign before "UR 599" (CQ and ANS; also used by the auto reply)
+- Long-press a cyan callsign in the decode to put it in the DX field
+- CW skimmer: tap the S-meter to decode several CW signals in the passband at once; tap a line to move the rig onto that signal and return
+- The CW post-correction no longer rewrites a different, valid callsign into your own call
+[Spots]
+- Spots whose comment says QRT (off the air) get a red QRT mark and are dimmed (POTA / SOTA lists, band scope, FT8 spot info)
+[FT8]
+- Via the Pi: when your transmission ran over the period boundary, the Pi skipped the other station's reply period, so the QSO could repeat the same message. It now keeps recording and decodes the reply, and a late-starting transmission is trimmed at the head so it ends within its period
+- CI-V direct: during a QSO the next message is decided from the fast decoder (ft8_lib)
+[F2A (CW on FM)]
+- Fixed transmission sometimes not ending (PTT staying on): PTT OFF ordering and retry, and PTT OFF when a text send is stopped
+[Pi / M5]
+- Pi API updated to 4.25 (run Admin -> Update Pi after updating the app). mfsk-core stays at 0.18.0. M5 firmware stays at 4.21
 
 ● What's New in v4.24 (compared to v4.23)
 CW neural assist (DeepCW):
@@ -1361,19 +1387,19 @@ For BLE CW relay (DualKey-BLE / RemoteKeyer-BLE):
 Install it from Google Play:
 https://play.google.com/store/apps/details?id=com.ji1ore.wifi_rig_ctrl
 
-To install from the APK instead, download Wifi_RIG_CTRL_v4.24.apk from the folder below,
+To install from the APK instead, download Wifi_RIG_CTRL_v4.25.apk from the folder below,
 enable "Install unknown apps" in Android settings, and tap the APK to install.
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.24/M5CoreHamCAT_Android
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.25/M5CoreHamCAT_Android
 (Since v4.23 the app bundles DeepCW, so the APK is about 60 MB.)
 
-Source code is published as Wifi_RIG_CTRL_Android_v4.24_src.zip in the following folder:
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.24/M5CoreHamCAT_Android
+Source code is published as Wifi_RIG_CTRL_Android_v4.25_src.zip in the following folder:
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.25/M5CoreHamCAT_Android
 (unzip and open in Android Studio to build).
 The zip also bundles the core sources of ft8_lib (kgoba/ft8_lib, MIT license) and kissfft (BSD-3-Clause) used by the JNI module. As of v3.32, the GPL-3.0 mfsk-core has been removed from the app itself and on-device FT8/FT4 is unified on ft8_lib (mfsk-core is used only server-side on the Raspberry Pi).
 
 ● Raspberry Pi Setup
 Follow the same setup procedure as for the M5Core version.
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.24/RaspberryPiSetup
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.25/RaspberryPiSetup
 
 Upgrading from v2.03 or later: use the "Update" → "Update Pi" button in the app
 Hamlib 4.7.2 (added in v2.12): use the "Update" → "Update Hamlib" button in the app
@@ -1383,20 +1409,39 @@ Upgrading from v2.02 or earlier: first-time manual scp required
 
 ● Remote Access from Outside Home (WireGuard VPN)
 If connecting from outside your home network (e.g., via mobile data), WireGuard setup is required.
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.24/WireGuard
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.25/WireGuard
 (v3.19 adds a ufw allow rule for UDP 5001, used for device discovery. If ufw is already configured,
  re-run WireGuard setup after updating the Pi to the latest api.py.)
 
-⑦ iOS Version (WifiRigCTRL for iOS v4.24)
+⑦ iOS Version (WifiRigCTRL for iOS v4.25)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 An iPhone/iPad app that offers the same kind of remote rig control as the M5CoreS3SE,
-with source published on GitHub since v2.17 (latest: v4.24).
+with source published on GitHub since v2.17 (latest: v4.25).
 As with the Android app, no M5Core / Module Audio / Unit Encoder hardware is required.
 Raspberry Pi setup is identical to the M5Core and Android versions.
 
 ● App Store status
 Available on the App Store: https://apps.apple.com/jp/app/wifi-rig-ctrl/id6788414941
 You can also build it from source with Xcode (see "Build" below).
+
+● What's New in v4.25 (compared to v4.24)
+[CW auto reply (new)]
+- AUTO RUN / AUTO HUNT / AUTO STOP / TEXT on the CW transmit screen answer simple QSOs automatically from the received decode (same logic as the Android version)
+- RUN: calls CQ, sends a report ("<call> UR 599 ... BK") to the station that answers, and after their "R TU / 599" sends "TU <my call>" and logs the QSO. A closing "TU TU 73 EE" from the other side starts the next CQ right away
+- HUNT: when the station in the DX field (or, if it is empty, the station calling CQ) is ready, calls it with "<my call> K" and closes with "TU 73" after the report exchange
+- Uncertain callsigns are asked back with a partial call + "?" or "QRZ?". DeepCW's copy is used in the decision too
+- QSOs that needed asking back are logged as "check" and are not sent to eQSL / Smart HAMLOG automatically
+- Use it only while you are watching: it stops after 10 minutes without your input and pauses for confirmation after 10 automatic QSOs. Long-press the status line to see its decision log
+[CW]
+- DX button: puts the other station's callsign before "UR 599" (CQ and ANS; also used by the auto reply)
+- Long-press a cyan callsign in the decode to put it in the DX field
+[Spots]
+- Spots whose comment says QRT (off the air) get a red QRT mark and are dimmed (POTA / SOTA lists, band scope)
+[FT8]
+- Via the Pi: when your transmission ran over the period boundary, the Pi skipped the other station's reply period, so the QSO could repeat the same message. It now keeps recording and decodes the reply, and a late-starting transmission is trimmed at the head so it ends within its period
+- CI-V direct: during a QSO the next message is decided from the fast decoder (ft8_lib)
+[Pi / M5]
+- Pi API updated to 4.25 (run Admin -> Update Pi after updating the app). mfsk-core stays at 0.18.0. M5 firmware stays at 4.21
 
 ● What's New in v4.24 (compared to v4.23)
 CW neural assist (DeepCW):
@@ -1952,12 +1997,12 @@ For BLE CW relay (DualKey-BLE / RemoteKeyer-BLE):
 
 ● Source Code / Build
 Source is published in the following GitHub folder:
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.24/M5CoreHamCAT_iOS
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.25/M5CoreHamCAT_iOS
 
-Source is packaged as WifiRigCTRL_iOS_v4.24_src.zip
+Source is packaged as WifiRigCTRL_iOS_v4.25_src.zip
 (README.md / LICENSES.md / PRIVACY_POLICY are also available outside the zip).
 
-  1. Download and unzip WifiRigCTRL_iOS_v4.24_src.zip
+  1. Download and unzip WifiRigCTRL_iOS_v4.25_src.zip
   2. Open WifiRigCTRL_iOS.xcodeproj in Xcode 15 or later
   3. Set your developer account under Signing & Capabilities
   4. Set the target device to iPhone / iPad and build
@@ -1966,12 +2011,12 @@ Uses Citadel (SSH client, MIT) via Swift Package Manager; Xcode fetches it on th
 
 ● Raspberry Pi Setup
 Follow the same setup procedure as for the M5Core and Android versions.
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.24/RaspberryPiSetup
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.25/RaspberryPiSetup
 
 ● Remote Access from Outside Home (WireGuard VPN)
 As with the Android version, WireGuard setup is required to connect from outside your
 home network.
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.24/WireGuard
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.25/WireGuard
 
 2026/10/7
 --

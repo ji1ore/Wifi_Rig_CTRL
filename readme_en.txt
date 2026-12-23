@@ -366,6 +366,7 @@ The Raspberry Pi setup is the same as for the M5Core version.
 - Pi connection: RX audio no longer drops out for a few seconds as easily during CW decode (more playback headroom; the decoder hand-off no longer runs on the playback thread; RX audio is about 0.15 s later)
 - Fixed occasional crashes when stopping / restarting CW decode or changing mode (the DeepCW / skimmer model was closed during inference)
 - Long-press a CW skimmer line to put its callsign in the DX field or start AUTO HUNT on it
+- CW skimmer: when the tuned station stops sending, its last not-yet-final characters are shown early in light purple (DistillCW 0.4 peek; display only, not used by the auto reply)
 [Pi / M5]
 - Pi API stays 4.25 (no Update Pi needed). mfsk-core stays 0.18.0, M5 firmware stays 4.21
 
@@ -1460,7 +1461,7 @@ You can also build it from source with Xcode (see "Build" below).
 [CW]
 - Fixed the DeepCW display sometimes showing the caller's callsign as your own call that was in the same transmission
 - F2A (CW on FM): 0.4 s of silence before each transmission, and the reply waits for the other station's VOX to drop
-- CW skimmer (new): tap the S-meter on the CW screen to decode several CW signals in the passband at once (DistillCW, on the device). Tap a line to move onto it; long-press to put it in the DX field or start AUTO HUNT
+- CW skimmer (new): tap the S-meter on the CW screen to decode several CW signals in the passband at once (DistillCW, on the device). Tap a line to move onto it; long-press to put it in the DX field or start AUTO HUNT; when the tuned station stops sending, its last not-yet-final characters are shown early in light purple (display only)
 - Non-standard messages the classifier cannot handle also go to the on-device AI (Apple Intelligence) on supported devices (no network)
 - Fixed the SSTV send and static-IP buttons staying in Japanese in the English UI
 [Pi / M5]

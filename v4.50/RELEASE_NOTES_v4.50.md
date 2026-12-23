@@ -23,6 +23,7 @@
 - Pi 接続で、CW デコード中に受信音が数秒途切れることがあった問題を改善（再生の余裕を増やし、デコーダへの受け渡しを再生と別の処理にした。受信音の遅れは約 0.15 秒増えます）
 - CW デコードの停止・再開やモード切り替えのときに、アプリが落ちることがあった問題を修正（DeepCW・スキマーのモデルを推論中に閉じていた）
 - CW スキマーの行を長押しで、その局のコールを DX 欄に入れる／AUTO HUNT を始める
+- CW スキマー：受信中の局が送信をやめると、まだ確定していない最後の文字を薄紫で先に表示（DistillCW 0.4 の先出し。表示だけで、自動応答の判断には使いません）
 
 #### Pi・M5
 - Pi API は 4.25 のまま（Update Pi は不要）。mfsk-core は 0.18.0、M5 ファームウェアは 4.21 のまま
@@ -43,7 +44,7 @@
 #### CW
 - DeepCW の表示で、呼んできた局のコールを、同じ送信にあった自局コールに書き換えて表示することがあった問題を修正
 - F2A（FM の CW）：送信の頭に 0.4 秒の無音を入れ、相手の VOX が戻るのを待ってから返答します
-- CW スキマー（新機能）：CW 画面の S メーターをタップで、帯域内の複数の CW 局を同時にデコード（DistillCW、端末内）。行のタップでその局へ、長押しで DX 欄へ入れる／AUTO HUNT
+- CW スキマー（新機能）：CW 画面の S メーターをタップで、帯域内の複数の CW 局を同時にデコード（DistillCW、端末内）。行のタップでその局へ、長押しで DX 欄へ入れる／AUTO HUNT。受信中の局が送信をやめると、まだ確定していない最後の文字を薄紫で先に表示（表示だけ）
 - 非定型な内容のうち分類できないものは、対応機種では端末内の AI（Apple Intelligence）にも聞きます（通信なし）
 - 英語表示で、SSTV 送信と固定 IP 設定のボタンが日本語のままだった問題を修正
 
@@ -77,9 +78,10 @@
 - Pi connection: RX audio no longer drops out for a few seconds as easily during CW decode (more playback headroom; the decoder hand-off no longer runs on the playback thread; RX audio is about 0.15 s later)
 - Fixed occasional crashes when stopping / restarting CW decode or changing mode (the DeepCW / skimmer model was closed during inference)
 - Long-press a CW skimmer line to put its callsign in the DX field or start AUTO HUNT on it
+- CW skimmer: when the tuned station stops sending, its last not-yet-final characters are shown early in light purple (DistillCW 0.4 peek; display only, not used by the auto reply)
 
 #### Pi / M5
-- Pi API stays 4.25 (no Update Pi needed). mfsk-core stays 0.18.0, M5 firmware stays 4.21
+- Pi API stays 4.25 (no Update Pi). mfsk-core stays 0.18.0, M5 firmware stays 4.21
 
 ---
 
@@ -97,9 +99,9 @@
 #### CW
 - Fixed the DeepCW display sometimes showing the caller's callsign as your own call that was in the same transmission
 - F2A (CW on FM): 0.4 s of silence before each transmission, and the reply waits for the other station's VOX to drop
-- CW skimmer (new): tap the S-meter on the CW screen to decode several CW signals in the passband at once (DistillCW, on the device). Tap a line to move onto it; long-press to put it in the DX field or start AUTO HUNT
+- CW skimmer (new): tap the S-meter on the CW screen to decode several CW signals in the passband at once (DistillCW, on the device). Tap a line to move onto it; long-press to put it in the DX field or start AUTO HUNT; when the tuned station stops sending, its last not-yet-final characters are shown early in light purple (display only)
 - Non-standard messages the classifier cannot handle also go to the on-device AI (Apple Intelligence) on supported devices (no network)
 - Fixed the SSTV send and static-IP buttons staying in Japanese in the English UI
 
 #### Pi / M5
-- Pi API stays 4.25 (no Update Pi needed). mfsk-core stays 0.18.0, M5 firmware stays 4.21
+- Pi API stays 4.25 (no Update Pi). mfsk-core stays 0.18.0, M5 firmware stays 4.21

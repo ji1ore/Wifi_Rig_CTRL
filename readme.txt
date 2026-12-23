@@ -57,6 +57,9 @@ readmeを最新化し、Ver2.20対応の全デバイス（M5Core2 / M5Core2 Toug
 2026/12/21
 Ver4.25にて、CW の自動応答（RUN／HUNT）を追加し、Pi 経由の FT8 が次に進まないことがある問題を修正しました。【CW 自動応答】CW 送信画面の AUTO RUN／AUTO HUNT で、受信デコードの結果を使って簡単な交信に自動で応答します。RUN は CQ を出して呼んできた局にレポートを送り、相手の確認で TU を送ってログに残します。HUNT は DX 欄の局（空なら CQ を出している局）を「自局コール K」で呼び、レポート交換のあと TU 73 で締めます。確信の持てないコールは部分コール＋? や QRZ? で聞き返し、聞き返しを経た交信はログに「要確認」を付けて外部へは自動送信しません。運用者が見ている前提の機能で、操作が10分ないと止まります。【CW】UR 599 の前に相手のコールを入れる DX ボタンと、デコード欄の水色コールを長押しで DX 欄へ入れる操作を追加しました。Android は S メーターのタップで帯域内の複数の CW 局を同時にデコードするスキマー画面を追加しました。【スポット】コメントに QRT とあるスポットに赤い QRT マークを付けて薄く表示します。【FT8】Pi 経由で、自局の送信が周期の境界をまたぐと相手の返信周期を捨てていたため、同じ文を送り続けて次に進まないことがありました。録音を続けて返信を復号し、遅れて始まった送信は周期内に収まるよう頭を詰めます。CI-V 直結でも、交信中は速い復号で次の送信文を決めます。【F2A】Android で FM の CW（F2A）の送信が止まらないことがあった問題を修正しました。本バージョンは Pi API を 4.25 に更新します（アプリ更新後に Admin → Update Pi が必要。mfsk-core は 0.18.0 のまま）。M5 のファームウェアは 4.21 のままです。主な変更点は⑥⑦を参照ください。
 
+2026/12/23
+Ver4.50にて、CW 自動応答を改良しました。【CW 自動応答】CQ の後に呼んできた局を帯域スキマーでも読み、強い順に一覧にして選べるようにしました（自動では一番強い局に返します）。相手のリグ・出力・アンテナ・天気の質問や締めの挨拶には、「文面」の自局の情報から返答します（端末内の処理だけで、有償の AI は使いません）。相手が打っている途中で返答を始めないよう終わりの判定を見直し、締めの文に E E を付け、TU の後はすぐ次の CQ に移ります。頭の欠けたコールや、前の局の締めの直後の呼び出しにも対応しました。【CW】DeepCW の表示で、呼んできた局のコールを自局コールに書き換えることがあった問題を修正しました。iOS は CW スキマーを追加しました。【Android】CI-V（Wi-Fi／Bluetooth）で CW デコードを始めると受信音が出なかった問題と、CW デコードの停止・再開でアプリが落ちることがあった問題を修正しました。Pi API は 4.25 のまま（Update Pi は不要）、M5 のファームウェアは 4.21 のままです。主な変更点は⑥⑦を参照ください。
+
 2026/12/14
 Ver4.24にて、CW受信デコードのニューラル補完（DeepCW）の確定を早くし、FT8デコーダ mfsk-core を 0.18.0 に更新しました。【CW】DeepCW が読み直す範囲を 12 秒から 8 秒に縮め、0.5 秒ごとに読み直すようにしました。DSP の読みより約 1〜2 秒遅れで確定します（これまでより約 1.5 秒早い）。録音と合成信号の 7 種類の評価で、正しく読めた割合は平均 77.2% → 78.2% です。iOS は Core ML のモデルを 8 秒入力に作り直し、DeepCW の読みはデコード開始から約 8 秒後に出始めます（これまでは約 12 秒後）。【FT8】CI-V 直結時にアプリが使う mfsk-core（JL1NIE局、Web 部品）を 0.18.0 のスナップショットに、Raspberry Pi 側の mfsk-core も 0.18.0 に更新しました。Pi のバージョン表示（About）には、実際にビルドできた mfsk-core の版を出します。本バージョンは Pi API を 4.24 に更新します（アプリ更新後に Admin → Update Pi が必要。FT8 デコーダの再ビルドに 15〜30 分かかります）。M5 のファームウェアは 4.21 のままです。主な変更点は⑥⑦を参照ください。
 
@@ -204,7 +207,7 @@ APRS動作のために
 ・無線機に音声を飛ばせるマイク(ラジオマイク等)
 
 ③セットアップ手順(Raspberry Pi Zero2W)
-https://github.com/ji1ore/Wifi_Rig_CTRL/blob/main/v4.25/RaspberryPiSetup/readme.txt
+https://github.com/ji1ore/Wifi_Rig_CTRL/blob/main/v4.50/RaspberryPiSetup/readme.txt
 を参照してセットアップを行ってください(verに応じたフォルダを参照ください)。
 主な手順は以下の通りです。
 ・Raspberry Pi Imagerのインストール
@@ -221,10 +224,10 @@ https://github.com/ji1ore/Wifi_Rig_CTRL/blob/main/v4.25/RaspberryPiSetup/readme.
 ④セットアップ手順(M5CoreS3SE/M5Core2/M5Core2 Tough/M5 Stopwatch)
 M5CoreS3SE/M5Core2/M5Core2 Tough/M5Stopwatchでは、M5Burnerを用いてファームウェアの読み込みを行ってください。
 Git上の以下フォルダにソースは機種別に公開します。
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.25/M5CoreHamCAT_Core2Tough
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.25/M5CoreHamCAT_Core2
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.25/M5CoreHamCAT_CoreS3SE
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.25/M5CoreHamCAT_M5StopWatch
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.50/M5CoreHamCAT_Core2Tough
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.50/M5CoreHamCAT_Core2
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.50/M5CoreHamCAT_CoreS3SE
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.50/M5CoreHamCAT_M5StopWatch
 ソースはVisual Studio Code上のPlatformI/O上でのコンパイルを前提にしています。
 
 ●各機種の紹介文（M5Burner掲載用）
@@ -278,12 +281,32 @@ CATデバイスの選択を間違えると接続できませんのでご注意�
 音声は遅延防止のために10分ごとに再接続しています。そのタイミングで数秒聞こえなくなりますのでご了承ください。
 M5Core2の場合、メイン画面上の操作を長押し気味にする必要があります。
 
-⑥ Android版について（Wifi_RIG_CTRL_ForAndroid v4.25）
+⑥ Android版について（Wifi_RIG_CTRL_ForAndroid v4.50）
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 M5CoreS3SE の代わりに Android スマートフォンでリグをリモート制御できる
-アプリを v1.30 より公開しています（最新版：v4.25）。
+アプリを v1.30 より公開しています（最新版：v4.50）。
 M5Core/Module Audio/Unit Encoder 等のハードウェアは不要です。
 Raspberry Pi のセットアップは M5Core 版と共通です。
+
+●v4.50 の変更点（v4.25 との比較）
+【CW 自動応答】
+・CQ 後の呼び出し局の一覧：AUTO RUN で CQ の後に待つ間、帯域スキマーでも呼び出し局を1局ずつ読み、状態欄の下に強い順に並べます。タップでその局にレポートを送ります。何も操作しなければ一番強い局に返します（RIG CONNECT 画面で OFF にできます）
+・非定型な内容への返答：相手のリグ・出力・アンテナ・天気の質問や締めの挨拶を見分け、「文面」の自局の情報（空欄の項目は送らない）から返答します。送る前に確認するかどうかを RIG CONNECT 画面で選べます。端末内の処理だけで、有償の AI は使いません。デコードには関与しません
+・相手がまだ打っている途中で返答を始めないようにしました（最後の語だけでなく最後に受信した符号からも終わりを判定。弱い雑音の符号は数えません）
+・締めの文の最後に「E E」を付けます。TU の後は数秒待って次の CQ に移ります（その間に打ち始めた局には返します）
+・前の局の締め（TU 73 E E）のすぐ後に呼んできた局にも返します
+・頭の1文字が欠けたコール（FM で起きやすい）は DeepCW の読みを使い、自局コールの一部に ? が付いた聞き返し（I1OR? など）には自局コールを送り直します。DeepCW だけが読んだ雑音のようなコールは2回聞こえるまで使いません
+・コールの訂正と確認（R／TU）が同時に来たときに、レポートを送り続けていた問題を修正
+・AUTO RUN／AUTO HUNT の二重押しで CQ が二重に出ていた問題を修正
+【CW】
+・DeepCW の表示で、呼んできた局のコールを、同じ送信にあった自局コールに書き換えて表示することがあった問題を修正
+・F2A（FM の CW）：送信の頭に 0.4 秒の無音を入れ、相手の VOX が戻るのを待ってから返答します
+・CI-V（Wi-Fi／Bluetooth）で CW デコードを始めると、SPK が ON 表示なのに受信音が出なかった問題を修正
+・Pi 接続で、CW デコード中に受信音が数秒途切れることがあった問題を改善（再生の余裕を増やし、デコーダへの受け渡しを再生と別の処理にした。受信音の遅れは約 0.15 秒増えます）
+・CW デコードの停止・再開やモード切り替えのときに、アプリが落ちることがあった問題を修正（DeepCW・スキマーのモデルを推論中に閉じていた）
+・CW スキマーの行を長押しで、その局のコールを DX 欄に入れる／AUTO HUNT を始める
+【Pi・M5】
+・Pi API は 4.25 のまま（Update Pi は不要）。mfsk-core は 0.18.0、M5 ファームウェアは 4.21 のまま
 
 ●v4.25 の変更点（v4.24 との比較）
 【CW 自動応答（新機能）】
@@ -1219,19 +1242,19 @@ BLE CW中継を使う場合（DualKey-BLE / RemoteKeyer-BLE）:
 Google Play からインストールしてください。
 https://play.google.com/store/apps/details?id=com.ji1ore.wifi_rig_ctrl
 
-APK から入れる場合は、以下フォルダの Wifi_RIG_CTRL_v4.25.apk をダウンロードし、
+APK から入れる場合は、以下フォルダの Wifi_RIG_CTRL_v4.50.apk をダウンロードし、
 Android の設定で「提供元不明のアプリ」を許可してから APK をタップしてインストールしてください。
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.25/M5CoreHamCAT_Android
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.50/M5CoreHamCAT_Android
 （v4.23 以降は DeepCW を同梱しているため APK が約 60MB あります）
 
-ソースコードは以下フォルダの Wifi_RIG_CTRL_Android_v4.25_src.zip として公開しています
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.25/M5CoreHamCAT_Android
+ソースコードは以下フォルダの Wifi_RIG_CTRL_Android_v4.50_src.zip として公開しています
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.50/M5CoreHamCAT_Android
 （展開して Android Studio で開けばビルド可能）。
 zip には JNI 用の ft8_lib（kgoba/ft8_lib、MIT ライセンス）と kissfft（BSD-3-Clause）のコアソースも同梱しています。v3.32 より、GPL-3.0 の mfsk-core はアプリ本体から除去し、端末内蔵 FT8/FT4 は ft8_lib に統一しました（mfsk-core は Raspberry Pi サーバー側でのみ使用）。
 
 ●Raspberry Pi セットアップ
 M5Core 版と同じ手順でセットアップしてください。
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.25/RaspberryPiSetup
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.50/RaspberryPiSetup
 
 v2.03 以降からのアップグレード: アプリの「Update」→「Update Pi」ボタンで自動更新
 v2.12 から Hamlib 4.7.2 対応: アプリの「Update」→「Update Hamlib」ボタンで追加インストール
@@ -1241,20 +1264,39 @@ v2.02 以前からのアップグレード: 初回のみ手動 scp が必要
 
 ●外出先からの接続（WireGuard VPN）
 モバイル回線など自宅外から接続する場合は WireGuard のセットアップが必要です。
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.25/WireGuard
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.50/WireGuard
 （v3.19 で ufw ファイアウォールにデバイス発見用 UDP 5001 の許可を追加。既に ufw 設定済みの場合は
 　最新 api.py 反映後に WireGuard 設定を再実行してください）
 
-⑦ iOS版について（WifiRigCTRL for iOS v4.25）
+⑦ iOS版について（WifiRigCTRL for iOS v4.50）
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 M5CoreS3SE の代わりに iPhone / iPad でリグをリモート制御できるアプリです。
-v2.17 よりソースコードをGitHubで公開しています（最新版：v4.25）。
+v2.17 よりソースコードをGitHubで公開しています（最新版：v4.50）。
 Android版と同様、M5Core/Module Audio/Unit Encoder 等のハードウェアは不要です。
 Raspberry Pi のセットアップは M5Core版・Android版と共通です。
 
 ●App Storeでの配信について
 App Store で配信中です: https://apps.apple.com/jp/app/wifi-rig-ctrl/id6788414941
 ソースコードから Xcode でビルドして使うこともできます（下記「ビルド方法」参照）。
+
+●v4.50 の変更点（v4.25 との比較）
+【CW 自動応答】
+・CQ 後の呼び出し局の一覧：AUTO RUN で CQ の後に待つ間、帯域スキマーでも呼び出し局を1局ずつ読み、状態欄の下に強い順に並べます。タップでその局にレポートを送ります。何も操作しなければ一番強い局に返します（RIG CONNECT 画面で OFF にできます）
+・非定型な内容への返答：相手のリグ・出力・アンテナ・天気の質問や締めの挨拶を見分け、「文面」の自局の情報（空欄の項目は送らない）から返答します。送る前に確認するかどうかを RIG CONNECT 画面で選べます。端末内の処理だけで、有償の AI は使いません。デコードには関与しません
+・相手がまだ打っている途中で返答を始めないようにしました（最後の語だけでなく最後に受信した符号からも終わりを判定。弱い雑音の符号は数えません）
+・締めの文の最後に「E E」を付けます。TU の後は数秒待って次の CQ に移ります（その間に打ち始めた局には返します）
+・前の局の締め（TU 73 E E）のすぐ後に呼んできた局にも返します
+・頭の1文字が欠けたコール（FM で起きやすい）は DeepCW の読みを使い、自局コールの一部に ? が付いた聞き返し（I1OR? など）には自局コールを送り直します。DeepCW だけが読んだ雑音のようなコールは2回聞こえるまで使いません
+・コールの訂正と確認（R／TU）が同時に来たときに、レポートを送り続けていた問題を修正
+・AUTO RUN／AUTO HUNT の二重押しで CQ が二重に出ていた問題を修正
+【CW】
+・DeepCW の表示で、呼んできた局のコールを、同じ送信にあった自局コールに書き換えて表示することがあった問題を修正
+・F2A（FM の CW）：送信の頭に 0.4 秒の無音を入れ、相手の VOX が戻るのを待ってから返答します
+・CW スキマー（新機能）：CW 画面の S メーターをタップで、帯域内の複数の CW 局を同時にデコード（DistillCW、端末内）。行のタップでその局へ、長押しで DX 欄へ入れる／AUTO HUNT
+・非定型な内容のうち分類できないものは、対応機種では端末内の AI（Apple Intelligence）にも聞きます（通信なし）
+・英語表示で、SSTV 送信と固定 IP 設定のボタンが日本語のままだった問題を修正
+【Pi・M5】
+・Pi API は 4.25 のまま（Update Pi は不要）。mfsk-core は 0.18.0、M5 ファームウェアは 4.21 のまま
 
 ●v4.25 の変更点（v4.24 との比較）
 【CW 自動応答（新機能）】
@@ -1731,12 +1773,12 @@ BLE CW中継を使う場合（DualKey-BLE / RemoteKeyer-BLE）:
 
 ●ソースコード・ビルド方法
 GitHub の以下フォルダにソースを公開しています。
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.25/M5CoreHamCAT_iOS
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.50/M5CoreHamCAT_iOS
 
-ソースは WifiRigCTRL_iOS_v4.25_src.zip にまとめています
+ソースは WifiRigCTRL_iOS_v4.50_src.zip にまとめています
 （README.md / LICENSES.md / PRIVACY_POLICY は zip の外にもあります）。
 
-  1. WifiRigCTRL_iOS_v4.25_src.zip をダウンロードして展開
+  1. WifiRigCTRL_iOS_v4.50_src.zip をダウンロードして展開
   2. Xcode 15 以上で WifiRigCTRL_iOS.xcodeproj を開く
   3. Signing & Capabilities で開発者アカウントを設定
   4. ターゲットデバイスを iPhone / iPad に設定してビルド
@@ -1745,11 +1787,11 @@ Swift Package Manager で Citadel（SSH クライアント、MIT）を使用し�
 
 ●Raspberry Pi セットアップ
 M5Core版・Android版と同じ手順でセットアップしてください。
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.25/RaspberryPiSetup
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.50/RaspberryPiSetup
 
 ●外出先からの接続（WireGuard VPN）
 Android版と同様、自宅外から接続する場合は WireGuard のセットアップが必要です。
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.25/WireGuard
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.50/WireGuard
 
 2026/10/7
 以上。

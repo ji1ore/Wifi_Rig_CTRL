@@ -1,7 +1,7 @@
 # WifiRigCTRL — Privacy Policy / プライバシーポリシー
 
 **WifiRigCTRL (Android / iOS)**
-Last updated: 2026-12-02（v4.20）
+Last updated: 2026-12-29（v5.00）
 
 ---
 
@@ -41,6 +41,7 @@ WifiRigCTRL は、開発者が運営するサーバーを持たず、開発者�
 | Dropbox（Android） | 設定・ログのバックアップ／復元（設定した場合） | ユーザーのDropboxアカウントでの認証情報とバックアップデータ |
 | RepeaterBook（Android） | レピータ情報の取得（APIトークンを設定した場合） | 取得要求とユーザーが設定したトークン |
 | PSK Reporter（report.pskreporter.info） | FT8 受信レポートの送信（Raspberry Pi 経由・「Send to PSKReporter」をオンにした場合のみ） | 自局コールサイン・グリッドロケーター・受信した局のコールサイン／周波数／SNR（ユーザーの Raspberry Pi から送信） |
+| アイコム（www.icom.co.jp） | D-STAR レピーター一覧の取得（「最新の一覧を取得」を押し、ページでダウンロードした場合のみ） | ページの閲覧とダウンロードの要求のみ |
 
 PSK Reporter の地図表示・DuckDNS などへのリンクは、端末のブラウザで開きます。
 
@@ -98,6 +99,7 @@ When you use the features below, the app connects directly to the corresponding 
 | Dropbox (Android) | Backup / restore of settings and logs (if configured) | Your Dropbox authorization and backup data |
 | RepeaterBook (Android) | Repeater list (if an API token is set) | Request and the token you set |
 | PSK Reporter (report.pskreporter.info) | FT8 reception reports (via your Raspberry Pi, only when "Send to PSKReporter" is on) | Your callsign and grid locator, and the callsign / frequency / SNR of stations you received (sent from your Raspberry Pi) |
+| Icom Japan (www.icom.co.jp) | D-STAR repeater list (only when you tap "Get the latest list" and download it on that page) | Requests for the page and the file only |
 
 Links to the PSK Reporter map, DuckDNS, etc. open in your device's browser.
 

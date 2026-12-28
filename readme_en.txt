@@ -60,6 +60,9 @@ This README has been refreshed to cover every device shipped in v2.20
 (M5Core2 / M5Core2 Tough / M5CoreS3SE / Android / iOS). Added a short M5Burner-style
 description for each M5 firmware, plus a new section (⑦) introducing WifiRigCTRL for iOS.
 
+2026/12/29
+v5.00 released — Icom IC-7110 support and FT8 message history. IC-7110: works via the Pi and over direct CI-V. The VFO button selects MAIN / SUB and a long-press swaps them. The rig transmits on MAIN only, so transmitting from the app is blocked while SUB is selected. Via the Pi, run Update Pi and Update Hamlib once each after updating the app. Some functions have not been confirmed on a real rig yet. FT8: messages sent and received are kept on the device for 90 days and can be viewed by period; contacts missing from the log can be found and added, and auto QSOs are logged at RR73. CW: quicker return to receive after text sent via the Pi; long-press BK-IN to choose the recovery speed (Icom rigs); fixed text not being transmitted on the FTX-1. D-STAR: the repeater list can be imported from Icom Japan's page inside the app, and the shift direction (duplex) is now set correctly. Other: NR turns off automatically in FM, D-STAR, FT8 and RTTY, speech is no longer cut off when PTT is released, and sudden loud RX audio is limited. VPN: fixed audio and control stopping about every 2 minutes; if you already use the VPN, clear "Persistent keepalive" in the WireGuard app. This version updates the Pi API to 5.00 (run Admin -> Update Pi after updating the app; mfsk-core stays at 0.18.0). M5 firmware stays at 4.21. See ⑥⑦ for details.
+
 2026/12/21
 v4.25 released — CW auto reply and an FT8 fix. CW auto reply: AUTO RUN / AUTO HUNT on the CW transmit screen answer simple QSOs from the received decode. RUN calls CQ, sends a report to the station that answers and, after their confirmation, sends TU and logs the QSO. HUNT calls the station in the DX field (or, if it is empty, the station calling CQ) with "<my call> K" and closes with TU 73 after the report exchange. Uncertain callsigns are asked back with a partial call + ? or QRZ?; QSOs that needed asking back are logged as "check" and are not sent out automatically. Use it only while you are watching — it stops after 10 minutes without your input. CW: a DX button puts the other station's callsign before "UR 599", and long-pressing a cyan callsign in the decode puts it in the DX field. On Android, tapping the S-meter opens a CW skimmer that decodes several signals in the passband at once. Spots: spots whose comment says QRT get a red QRT mark and are dimmed. FT8: via the Pi, a transmission running over the period boundary made the Pi skip the other station's reply period, so the QSO could repeat the same message; it now keeps recording and decodes the reply, and a late-starting transmission is trimmed at the head so it ends within its period. In CI-V direct mode the next message is decided from the fast decoder during a QSO. F2A: fixed CW on FM (F2A) transmission sometimes not ending on Android. This version updates the Pi API to 4.25 (run Admin → Update Pi after updating the app; mfsk-core stays at 0.18.0). M5 firmware stays at 4.21. See ⑥⑦ for details.
 
@@ -242,7 +245,7 @@ Microphone capable of sending audio to the radio (e.g., wireless mic)
 
 ③ Setup Procedure (Raspberry Pi Zero 2W)
 Follow the instructions in:
-https://github.com/ji1ore/Wifi_Rig_CTRL/blob/main/v4.50/RaspberryPiSetup/readme.txt
+https://github.com/ji1ore/Wifi_Rig_CTRL/blob/main/v5.00/RaspberryPiSetup/readme.txt
 
 Main steps:
 
@@ -267,10 +270,10 @@ from the desktop without SSH:
 Use M5Burner to write the firmware.
 
 Source code is available here, one folder per board:
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.50/M5CoreHamCAT_Core2Tough
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.50/M5CoreHamCAT_Core2
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.50/M5CoreHamCAT_CoreS3SE
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.50/M5CoreHamCAT_M5StopWatch
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.00/M5CoreHamCAT_Core2Tough
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.00/M5CoreHamCAT_Core2
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.00/M5CoreHamCAT_CoreS3SE
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.00/M5CoreHamCAT_M5StopWatch
 
 The source is intended to be compiled using PlatformIO on Visual Studio Code.
 
@@ -343,11 +346,47 @@ During this time, audio may drop for a few seconds.
 
 On M5Core2, you may need to press and hold slightly longer on the main screen.
 
-⑥ Android Version (Wifi_RIG_CTRL_ForAndroid v4.50)
+⑥ Android Version (Wifi_RIG_CTRL_ForAndroid v5.00)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Starting from v1.30, an Android smartphone app is available as an alternative to the M5CoreS3SE for remote rig control. (Latest: v4.50)
+Starting from v1.30, an Android smartphone app is available as an alternative to the M5CoreS3SE for remote rig control. (Latest: v5.00)
 No M5Core / Module Audio / Unit Encoder hardware is required.
 The Raspberry Pi setup is the same as for the M5Core version.
+
+● What's New in v5.00 (compared to v4.50)
+[IC-7110]
+- Added support for the Icom IC-7110 (via the Pi and over direct CI-V). Hamlib does not support the IC-7110 yet, so its own definition is added on the Pi. To use it via the Pi, run Update Pi and Update Hamlib once each after updating the app, then choose IC-7110 in the rig list (CI-V address: default BA)
+- The VFO button selects MAIN / SUB (tap) and swaps their contents (long-press). The other band's frequency is shown too, and the display follows when you switch on the rig. Dualwatch must be ON on the rig to use SUB
+- The IC-7110 transmits on MAIN only (except in split), so the app blocks PTT, CW text and auto-reply transmissions while SUB is selected, to avoid transmitting on a frequency other than the one shown
+- D-STAR (DV): callsign settings and received callsigns are supported; the CI-V bridge is not needed, even via the Pi
+- IC-7110 support is new and some functions have not been confirmed on a real rig yet. Please report anything you notice
+[FT8 / FT4]
+- Message history: the Hist button on the FT8 screen shows the messages sent and received for a period you choose (kept on the device for 90 days)
+- Missing log entries: contacts that reached RR73 but are not in the log can be found in the history and added
+- Auto QSOs are now logged when RR73 is sent or received. Previously a contact could be missing if the other station's final 73 was not received
+[CW]
+- Faster return to receive: for text sent via the Pi, the sending time is now calculated from the actual code length. Short messages no longer stay in "sending" for an extra 1 to 2.5 seconds, and messages with many 0s and 9s are no longer at risk of being cut off
+- Long-press BK-IN to choose how quickly the rig returns to receive (full, or semi with a number of dits; Icom rigs via the Pi)
+- FTX-1: fixed CW text not being transmitted via the Pi (it is written to the rig's TEXT memory 5 and played; turn BK-IN on)
+[D-STAR / noise reduction]
+- New "Get the latest list" button in the D-STAR settings: opens Icom Japan's page inside the app, and once you accept the terms and download the file, the repeater list is imported directly. The version of the imported list is shown
+- Fixed the shift direction (duplex) not being set correctly when choosing a repeater, which left the rig in simplex, for example. The setting is now read back from the rig and shown (IC-7110)
+- On the IC-7110, choosing a repeater from the list sets the frequency, duplex and R1/R2 in one step. The duplex direction read from the rig is shown at the upper right of the frequency on the main screen
+- IC-7110 D-STAR: fixed the repeater line disappearing after releasing PTT, which could also hide received callsigns and messages
+- Better repeater list import: entries other than D-STAR are skipped, and R2 no longer gets a wrong value for repeaters without a gateway
+- NR (noise reduction) turns off automatically in FM and D-STAR and on the FT8/FT4 and RTTY screens, and returns to your setting in other modes. Opening the FT8/FT4 or RTTY screen also turns CW decoding off
+[RX audio / other]
+- RX audio via the Pi: fewer gaps when a mobile network or VPN is unsteady (about 0.6 s is buffered, automatically raised to at most about 1.5 s after a gap)
+- When the received audio suddenly gets very loud, only the playback is held to a safe level (normal levels and decoding are not affected)
+- Fixed the end of speech sometimes being cut off when PTT is released (transmission now stops after the Pi has played everything, about 0.5 to 1 second after release)
+- If the antenna tuner cannot be used (for example, none is connected), TUNER goes back to OFF and the app tells you
+- Direct CI-V (Icom): fixed the FM repeater shift direction and the CW TX offset not being set correctly
+- Fixed an occasional crash in the selection lists on the RIG CONNECT screen
+[VPN (WireGuard)]
+- Audio and control could stop for 10 to 15 seconds about every 2 minutes over the VPN: new VPN configurations no longer include PersistentKeepalive
+- If you already use the VPN: edit the tunnel in the WireGuard app, clear the 25 in "Persistent keepalive", then force-stop WireGuard and turn the tunnel on again (no need to set up the VPN again)
+[Pi / M5]
+- Pi API updated to 5.00 (run Admin -> Update Pi after updating the app). mfsk-core stays 0.18.0, M5 firmware stays 4.21
+- Fixed D-STAR and C4FM sometimes missing from the mode list after reconnecting to the same rig (for example, from a second device)
 
 ● What's New in v4.50 (compared to v4.25)
 [CW auto reply]
@@ -1411,19 +1450,19 @@ For BLE CW relay (DualKey-BLE / RemoteKeyer-BLE):
 Install it from Google Play:
 https://play.google.com/store/apps/details?id=com.ji1ore.wifi_rig_ctrl
 
-To install from the APK instead, download Wifi_RIG_CTRL_v4.50.apk from the folder below,
+To install from the APK instead, download Wifi_RIG_CTRL_v5.00.apk from the folder below,
 enable "Install unknown apps" in Android settings, and tap the APK to install.
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.50/M5CoreHamCAT_Android
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.00/M5CoreHamCAT_Android
 (Since v4.23 the app bundles DeepCW, so the APK is about 60 MB.)
 
-Source code is published as Wifi_RIG_CTRL_Android_v4.50_src.zip in the following folder:
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.50/M5CoreHamCAT_Android
+Source code is published as Wifi_RIG_CTRL_Android_v5.00_src.zip in the following folder:
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.00/M5CoreHamCAT_Android
 (unzip and open in Android Studio to build).
 The zip also bundles the core sources of ft8_lib (kgoba/ft8_lib, MIT license) and kissfft (BSD-3-Clause) used by the JNI module. As of v3.32, the GPL-3.0 mfsk-core has been removed from the app itself and on-device FT8/FT4 is unified on ft8_lib (mfsk-core is used only server-side on the Raspberry Pi).
 
 ● Raspberry Pi Setup
 Follow the same setup procedure as for the M5Core version.
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.50/RaspberryPiSetup
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.00/RaspberryPiSetup
 
 Upgrading from v2.03 or later: use the "Update" → "Update Pi" button in the app
 Hamlib 4.7.2 (added in v2.12): use the "Update" → "Update Hamlib" button in the app
@@ -1433,20 +1472,55 @@ Upgrading from v2.02 or earlier: first-time manual scp required
 
 ● Remote Access from Outside Home (WireGuard VPN)
 If connecting from outside your home network (e.g., via mobile data), WireGuard setup is required.
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.50/WireGuard
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.00/WireGuard
 (v3.19 adds a ufw allow rule for UDP 5001, used for device discovery. If ufw is already configured,
  re-run WireGuard setup after updating the Pi to the latest api.py.)
 
-⑦ iOS Version (WifiRigCTRL for iOS v4.50)
+⑦ iOS Version (WifiRigCTRL for iOS v5.00)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 An iPhone/iPad app that offers the same kind of remote rig control as the M5CoreS3SE,
-with source published on GitHub since v2.17 (latest: v4.50).
+with source published on GitHub since v2.17 (latest: v5.00).
 As with the Android app, no M5Core / Module Audio / Unit Encoder hardware is required.
 Raspberry Pi setup is identical to the M5Core and Android versions.
 
 ● App Store status
 Available on the App Store: https://apps.apple.com/jp/app/wifi-rig-ctrl/id6788414941
 You can also build it from source with Xcode (see "Build" below).
+
+● What's New in v5.00 (compared to v4.50)
+[IC-7110]
+- Added support for the Icom IC-7110 (via the Pi and over direct CI-V). Hamlib does not support the IC-7110 yet, so its own definition is added on the Pi. To use it via the Pi, run Update Pi and Update Hamlib once each after updating the app, then choose IC-7110 in the rig list (CI-V address: default BA)
+- The VFO button selects MAIN / SUB (tap) and swaps their contents (long-press). The other band's frequency is shown too, and the display follows when you switch on the rig. Dualwatch must be ON on the rig to use SUB
+- The IC-7110 transmits on MAIN only (except in split), so the app blocks PTT, CW text and auto-reply transmissions while SUB is selected, to avoid transmitting on a frequency other than the one shown
+- D-STAR (DV): callsign settings and received callsigns are supported; the CI-V bridge is not needed, even via the Pi
+- IC-7110 support is new and some functions have not been confirmed on a real rig yet. Please report anything you notice
+[FT8 / FT4]
+- Message history: the Hist button on the FT8 screen shows the messages sent and received for a period you choose (kept on the device for 90 days)
+- Missing log entries: contacts that reached RR73 but are not in the log can be found in the history and added
+- Auto QSOs are now logged when RR73 is sent or received. Previously a contact could be missing if the other station's final 73 was not received
+[CW]
+- Faster return to receive: for text sent via the Pi, the sending time is now calculated from the actual code length. Short messages no longer stay in "sending" for an extra 1 to 2.5 seconds, and messages with many 0s and 9s are no longer at risk of being cut off
+- Long-press BK-IN to choose how quickly the rig returns to receive (full, or semi with a number of dits; Icom rigs via the Pi)
+- FTX-1: fixed CW text not being transmitted via the Pi (it is written to the rig's TEXT memory 5 and played; turn BK-IN on)
+[D-STAR / noise reduction]
+- New "Get the latest list" button in the D-STAR settings: opens Icom Japan's page inside the app, and once you accept the terms and download the file, the repeater list is imported directly. The version of the imported list is shown
+- Fixed the shift direction (duplex) not being set correctly when choosing a repeater, which left the rig in simplex, for example. The setting is now read back from the rig and shown (IC-7110)
+- On the IC-7110, choosing a repeater from the list sets the frequency, duplex and R1/R2 in one step. The duplex direction read from the rig is shown at the upper right of the frequency on the main screen
+- IC-7110 D-STAR: fixed the repeater line disappearing after releasing PTT, which could also hide received callsigns and messages
+- Better repeater list import: entries other than D-STAR are skipped, and R2 no longer gets a wrong value for repeaters without a gateway
+- NR (noise reduction) turns off automatically in FM and D-STAR and on the FT8/FT4 and RTTY screens, and returns to your setting in other modes. Opening the FT8/FT4 or RTTY screen also turns CW decoding off
+[RX audio / other]
+- When the received audio suddenly gets very loud, only the playback is held to a safe level (normal levels and decoding are not affected)
+- Fixed the end of speech sometimes being cut off when PTT is released (transmission now stops after the Pi has played everything, about 0.5 to 1 second after release)
+- If the antenna tuner cannot be used (for example, none is connected), TUNER goes back to OFF and the app tells you
+- Direct CI-V (Icom): fixed the CW TX offset not being set correctly
+- Fixed the app sometimes stalling while waiting for iCloud on the first launch after a reinstall
+[VPN (WireGuard)]
+- Audio and control could stop for 10 to 15 seconds about every 2 minutes over the VPN: new VPN configurations no longer include PersistentKeepalive
+- If you already use the VPN: edit the tunnel in the WireGuard app, clear the 25 in "Persistent keepalive", then turn the tunnel off and on again (no need to set up the VPN again)
+[Pi / M5]
+- Pi API updated to 5.00 (run Admin -> Update Pi after updating the app). mfsk-core stays 0.18.0, M5 firmware stays 4.21
+- Fixed D-STAR and C4FM sometimes missing from the mode list after reconnecting to the same rig (for example, from a second device)
 
 ● What's New in v4.50 (compared to v4.25)
 [CW auto reply]
@@ -2040,12 +2114,12 @@ For BLE CW relay (DualKey-BLE / RemoteKeyer-BLE):
 
 ● Source Code / Build
 Source is published in the following GitHub folder:
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.50/M5CoreHamCAT_iOS
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.00/M5CoreHamCAT_iOS
 
-Source is packaged as WifiRigCTRL_iOS_v4.50_src.zip
+Source is packaged as WifiRigCTRL_iOS_v5.00_src.zip
 (README.md / LICENSES.md / PRIVACY_POLICY are also available outside the zip).
 
-  1. Download and unzip WifiRigCTRL_iOS_v4.50_src.zip
+  1. Download and unzip WifiRigCTRL_iOS_v5.00_src.zip
   2. Open WifiRigCTRL_iOS.xcodeproj in Xcode 15 or later
   3. Set your developer account under Signing & Capabilities
   4. Set the target device to iPhone / iPad and build
@@ -2054,12 +2128,12 @@ Uses Citadel (SSH client, MIT) via Swift Package Manager; Xcode fetches it on th
 
 ● Raspberry Pi Setup
 Follow the same setup procedure as for the M5Core and Android versions.
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.50/RaspberryPiSetup
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.00/RaspberryPiSetup
 
 ● Remote Access from Outside Home (WireGuard VPN)
 As with the Android version, WireGuard setup is required to connect from outside your
 home network.
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v4.50/WireGuard
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.00/WireGuard
 
 2026/10/7
 --

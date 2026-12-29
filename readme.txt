@@ -56,6 +56,9 @@ readmeを最新化し、Ver2.20対応の全デバイス（M5Core2 / M5Core2 Toug
 --
 2026/12/29
 Ver5.00にて、Icom IC-7110 に対応し、FT8 の送受信履歴を追加しました。【IC-7110】Pi 経由・CI-V 直結で使えます。VFO ボタンで MAIN／SUB を切り替え、長押しで入れ替えます。リグが MAIN でしか送信しないため、SUB を操作している間はアプリからの送信を止めます。Pi 経由では、アプリ更新後に Update Pi と Update Hamlib を1回ずつ実行してください。実機でまだ確認できていない機能があります。【FT8】送受信したメッセージを端末に90日保存し、期間を指定して見られます。ログに無い交信を探して登録でき、自動 QSO のログは RR73 の時点で記録します。【CW】Pi 経由の定型文送信のあと、受信に戻るまでの時間を短くしました。BK-IN の長押しで復帰の速さを選べます（Icom 機）。FTX-1 で定型文が送信されなかった問題を修正しました。【D-STAR】レピーター一覧を、アイコムのページからアプリ内で取り込めるようにしました。シフト方向（DUP）が正しく設定されない問題も修正しました。【その他】NR を FM・D-STAR・FT8・RTTY で自動で OFF にします。PTT を離したときに話し終わりが切れる問題を修正し、急に大きくなった受信音を抑えます。【VPN】約2分おきに音や操作が止まることがある問題に対策しました。設定済みの方は WireGuard の「持続的キープアライブ」を空欄にしてください。本バージョンは Pi API を 5.00 に更新します（アプリ更新後に Admin → Update Pi が必要。mfsk-core は 0.18.0 のまま）。M5 のファームウェアは 4.21 のままです。主な変更点は⑥⑦を参照ください。
+--
+2026/12/29
+Ver5.02にて、CW の打鍵の方法を増やしました。【リグの USB へ直接】Pi 経由で、リグの USB ポートの RTS／DTR を使って打鍵できます。FTX-1F で動作を確認しています。【CI-V 直結】Wi-Fi モードの Wifi_Rig_CW Server を使って、Pi 無しでもパドルで打てます。【F2A Keyer Link】USB の電鍵インターフェース（頒布準備中）に対応しました。【アイコム機】変調入力を自動で切り替えられます（初期値 OFF）。【CW 自動応答】レポートの交換中は、相手が BK／K で渡してくるのを待ってから返します。【Main／Sub 機】FTX-1・IC-7110 などで、2波受信（デュアルワッチ）を「DW ON／OFF」ボタンで切り替えられます。電鍵のつなぎ方は、アプリのヘルプと v5.02 フォルダの「Wifi_Rig_CTRL_CW接続マニュアル.pdf」にまとめました。Pi API を 5.02 に更新したので、アプリ更新後に Admin → Update Pi を実行してください（Update Hamlib は不要）。M5 ファームウェアは 4.21 のままです。Ver5.01 は公開していません。詳しくは⑥⑦を参照してください。
 
 2026/12/21
 Ver4.25にて、CW の自動応答（RUN／HUNT）を追加し、Pi 経由の FT8 が次に進まないことがある問題を修正しました。【CW 自動応答】CW 送信画面の AUTO RUN／AUTO HUNT で、受信デコードの結果を使って簡単な交信に自動で応答します。RUN は CQ を出して呼んできた局にレポートを送り、相手の確認で TU を送ってログに残します。HUNT は DX 欄の局（空なら CQ を出している局）を「自局コール K」で呼び、レポート交換のあと TU 73 で締めます。確信の持てないコールは部分コール＋? や QRZ? で聞き返し、聞き返しを経た交信はログに「要確認」を付けて外部へは自動送信しません。運用者が見ている前提の機能で、操作が10分ないと止まります。【CW】UR 599 の前に相手のコールを入れる DX ボタンと、デコード欄の水色コールを長押しで DX 欄へ入れる操作を追加しました。Android は S メーターのタップで帯域内の複数の CW 局を同時にデコードするスキマー画面を追加しました。【スポット】コメントに QRT とあるスポットに赤い QRT マークを付けて薄く表示します。【FT8】Pi 経由で、自局の送信が周期の境界をまたぐと相手の返信周期を捨てていたため、同じ文を送り続けて次に進まないことがありました。録音を続けて返信を復号し、遅れて始まった送信は周期内に収まるよう頭を詰めます。CI-V 直結でも、交信中は速い復号で次の送信文を決めます。【F2A】Android で FM の CW（F2A）の送信が止まらないことがあった問題を修正しました。本バージョンは Pi API を 4.25 に更新します（アプリ更新後に Admin → Update Pi が必要。mfsk-core は 0.18.0 のまま）。M5 のファームウェアは 4.21 のままです。主な変更点は⑥⑦を参照ください。
@@ -210,7 +213,7 @@ APRS動作のために
 ・無線機に音声を飛ばせるマイク(ラジオマイク等)
 
 ③セットアップ手順(Raspberry Pi Zero2W)
-https://github.com/ji1ore/Wifi_Rig_CTRL/blob/main/v5.00/RaspberryPiSetup/readme.txt
+https://github.com/ji1ore/Wifi_Rig_CTRL/blob/main/v5.02/RaspberryPiSetup/readme.txt
 を参照してセットアップを行ってください(verに応じたフォルダを参照ください)。
 主な手順は以下の通りです。
 ・Raspberry Pi Imagerのインストール
@@ -227,10 +230,10 @@ https://github.com/ji1ore/Wifi_Rig_CTRL/blob/main/v5.00/RaspberryPiSetup/readme.
 ④セットアップ手順(M5CoreS3SE/M5Core2/M5Core2 Tough/M5 Stopwatch)
 M5CoreS3SE/M5Core2/M5Core2 Tough/M5Stopwatchでは、M5Burnerを用いてファームウェアの読み込みを行ってください。
 Git上の以下フォルダにソースは機種別に公開します。
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.00/M5CoreHamCAT_Core2Tough
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.00/M5CoreHamCAT_Core2
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.00/M5CoreHamCAT_CoreS3SE
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.00/M5CoreHamCAT_M5StopWatch
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.02/M5CoreHamCAT_Core2Tough
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.02/M5CoreHamCAT_Core2
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.02/M5CoreHamCAT_CoreS3SE
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.02/M5CoreHamCAT_M5StopWatch
 ソースはVisual Studio Code上のPlatformI/O上でのコンパイルを前提にしています。
 
 ●各機種の紹介文（M5Burner掲載用）
@@ -284,12 +287,37 @@ CATデバイスの選択を間違えると接続できませんのでご注意�
 音声は遅延防止のために10分ごとに再接続しています。そのタイミングで数秒聞こえなくなりますのでご了承ください。
 M5Core2の場合、メイン画面上の操作を長押し気味にする必要があります。
 
-⑥ Android版について（Wifi_RIG_CTRL_ForAndroid v5.00）
+⑥ Android版について（Wifi_RIG_CTRL_ForAndroid v5.02）
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 M5CoreS3SE の代わりに Android スマートフォンでリグをリモート制御できる
-アプリを v1.30 より公開しています（最新版：v5.00）。
+アプリを v1.30 より公開しています（最新版：v5.02）。
 M5Core/Module Audio/Unit Encoder 等のハードウェアは不要です。
 Raspberry Pi のセットアップは M5Core 版と共通です。
+
+●v5.02 の変更点（v5.00 との比較）
+【CW の打鍵】
+・新しい打鍵の方法「リグの USB へ直接」：CAT とは別の USB ポートの RTS／DTR で CW を打鍵できます（Pi 経由。PC キーイング）。Wifi_Rig_CW Server が無くてもパドルで打てます。FTX-1F（RTS）で動作を確認しています
+・CI-V 直結でも、パドルで CW を打てるようにしました。打鍵だけを Wi-Fi モードの Wifi_Rig_CW Server へ直接送ります（Pi 不要。接続先はキーヤー欄で指定）
+・F2A Keyer Link（USB の電鍵インターフェース。頒布準備中）に対応しました。Pi 経由では CW の打鍵に、FM・D-STAR では F2A に使えます。CI-V 直結の FM では Link とアプリだけで打てます。キーヤーの種類（自動／縦振れ電鍵／Iambic A／Iambic B）はメイン画面で選べます
+・Wifi_Rig_CW クライアント Ver1.44（ATOM S3 Lite／Chain DualKey）と USB でつながります。iPhone・iPad も USB ケーブルで使えます（ファームは GitHub の ji1ore/Wifi_Rig_CW と M5Burner で順次公開）
+・メイン画面のキーヤー欄から、打鍵に使う Pi のポートを選べるようにしました。リグで使用中のポートが分かり、選んだ後に使えるかどうかを表示します。打鍵の方法・ポート・バッファ（BLE Delay）は、プロファイルごとに保存します
+・アプリ内マニュアルに「CW の接続方法」を追加しました（方法の選び方、機器ごとの手順、外出先での遅れの調整、困ったとき）。PDF 版も GitHub に置いています
+【変調入力（アイコム機）】
+・アイコム機の変調入力（MOD Input）を自動で切り替えられるようにしました（設定画面のスイッチ。初期値は OFF）。リグのメニューで設定し直す必要がなくなります
+・Pi 経由では、接続中は音声＝MIC+USB、データ＝USB にします。通信が 30 秒途絶えると、Pi が変調入力を接続前の設定に戻します
+・CI-V の Wi-Fi／LAN 直結では、アプリから音声や F2A を送る間だけ音声側を Wi-Fi にします。切り替えられないときは、無変調の電波を出さないよう送信を止めます
+・対象：IC-705 / IC-905 / IC-9700 / IC-7610 / IC-7300MK2 / IC-7110（IC-7300 は Pi 経由のみ）。Bluetooth の CI-V と他社機では何も変えません
+【CW 自動応答・受信デコード】
+・レポートの交換中は、相手が BK／K で渡してくるのを待ってから返すようにしました
+・CW 受信デコードに「ノイズレベル」を追加しました（初期値 OFF）。デコード欄の NL から設定すると、それより弱い音はデコードせず、信号がないときに意味のない文字が並ぶのを減らせます。設定はプロファイルごとに保存します
+【Main／Sub 機（FTX-1・IC-7110・IC-9700・IC-7610）】
+・「DW ON／OFF」ボタンで、リグの2波受信（デュアルワッチ）を切り替えられます。VFO ボタンは Main ⇔ Sub の切り替えです
+【不具合の修正】
+・CI-V（Wi-Fi）：アプリを強制終了した後などに、再接続できないことがあった問題を修正
+・Pi 経由：ダイアログを閉じるたびに CW の中継を起動し直し、しばらく打鍵が届かなくなることがあった問題を修正
+【Pi・M5】
+・Pi API を 5.02 に更新（アプリ更新後に Admin → Update Pi が必要）。Update Hamlib は不要です（v5.00 で IC-7110 用に実行していない場合を除く）。mfsk-core は 0.18.0、M5 ファームウェアは 4.21 のまま
+・Update Pi で、CW の打鍵を中継するプログラム（cw_bridge.py）も更新するようにしました
 
 ●v5.00 の変更点（v4.50 との比較）
 【IC-7110】
@@ -1282,19 +1310,19 @@ BLE CW中継を使う場合（DualKey-BLE / RemoteKeyer-BLE）:
 Google Play からインストールしてください。
 https://play.google.com/store/apps/details?id=com.ji1ore.wifi_rig_ctrl
 
-APK から入れる場合は、以下フォルダの Wifi_RIG_CTRL_v5.00.apk をダウンロードし、
+APK から入れる場合は、以下フォルダの Wifi_RIG_CTRL_v5.02.apk をダウンロードし、
 Android の設定で「提供元不明のアプリ」を許可してから APK をタップしてインストールしてください。
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.00/M5CoreHamCAT_Android
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.02/M5CoreHamCAT_Android
 （v4.23 以降は DeepCW を同梱しているため APK が約 60MB あります）
 
-ソースコードは以下フォルダの Wifi_RIG_CTRL_Android_v5.00_src.zip として公開しています
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.00/M5CoreHamCAT_Android
+ソースコードは以下フォルダの Wifi_RIG_CTRL_Android_v5.02_src.zip として公開しています
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.02/M5CoreHamCAT_Android
 （展開して Android Studio で開けばビルド可能）。
 zip には JNI 用の ft8_lib（kgoba/ft8_lib、MIT ライセンス）と kissfft（BSD-3-Clause）のコアソースも同梱しています。v3.32 より、GPL-3.0 の mfsk-core はアプリ本体から除去し、端末内蔵 FT8/FT4 は ft8_lib に統一しました（mfsk-core は Raspberry Pi サーバー側でのみ使用）。
 
 ●Raspberry Pi セットアップ
 M5Core 版と同じ手順でセットアップしてください。
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.00/RaspberryPiSetup
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.02/RaspberryPiSetup
 
 v2.03 以降からのアップグレード: アプリの「Update」→「Update Pi」ボタンで自動更新
 v2.12 から Hamlib 4.7.2 対応: アプリの「Update」→「Update Hamlib」ボタンで追加インストール
@@ -1304,20 +1332,42 @@ v2.02 以前からのアップグレード: 初回のみ手動 scp が必要
 
 ●外出先からの接続（WireGuard VPN）
 モバイル回線など自宅外から接続する場合は WireGuard のセットアップが必要です。
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.00/WireGuard
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.02/WireGuard
 （v3.19 で ufw ファイアウォールにデバイス発見用 UDP 5001 の許可を追加。既に ufw 設定済みの場合は
 　最新 api.py 反映後に WireGuard 設定を再実行してください）
 
-⑦ iOS版について（WifiRigCTRL for iOS v5.00）
+⑦ iOS版について（WifiRigCTRL for iOS v5.02）
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 M5CoreS3SE の代わりに iPhone / iPad でリグをリモート制御できるアプリです。
-v2.17 よりソースコードをGitHubで公開しています（最新版：v5.00）。
+v2.17 よりソースコードをGitHubで公開しています（最新版：v5.02）。
 Android版と同様、M5Core/Module Audio/Unit Encoder 等のハードウェアは不要です。
 Raspberry Pi のセットアップは M5Core版・Android版と共通です。
 
 ●App Storeでの配信について
 App Store で配信中です: https://apps.apple.com/jp/app/wifi-rig-ctrl/id6788414941
 ソースコードから Xcode でビルドして使うこともできます（下記「ビルド方法」参照）。
+
+●v5.02 の変更点（v5.00 との比較）
+【CW の打鍵】
+・新しい打鍵の方法「リグの USB へ直接」：CAT とは別の USB ポートの RTS／DTR で CW を打鍵できます（Pi 経由。PC キーイング）。Wifi_Rig_CW Server が無くてもパドルで打てます。FTX-1F（RTS）で動作を確認しています
+・CI-V 直結でも、パドルで CW を打てるようにしました。打鍵だけを Wi-Fi モードの Wifi_Rig_CW Server へ直接送ります（Pi 不要。接続先はキーヤー欄で指定）
+・F2A Keyer Link（USB の電鍵インターフェース。頒布準備中）に対応しました。Pi 経由では CW の打鍵に、FM・D-STAR では F2A に使えます。CI-V 直結の FM では Link とアプリだけで打てます。キーヤーの種類（自動／縦振れ電鍵／Iambic A／Iambic B）はメイン画面で選べます
+・Wifi_Rig_CW クライアント Ver1.44（ATOM S3 Lite／Chain DualKey）と USB でつながります。iPhone・iPad も USB ケーブルで使えます（ファームは GitHub の ji1ore/Wifi_Rig_CW と M5Burner で順次公開）
+・メイン画面のキーヤー欄から、打鍵に使う Pi のポートを選べるようにしました。リグで使用中のポートが分かり、選んだ後に使えるかどうかを表示します。打鍵の方法・ポート・バッファ（BLE Delay）は、プロファイルごとに保存します
+・アプリ内マニュアルに「CW の接続方法」を追加しました（方法の選び方、機器ごとの手順、外出先での遅れの調整、困ったとき）。PDF 版も GitHub に置いています
+【変調入力（アイコム機）】
+・アイコム機の変調入力（MOD Input）を自動で切り替えられるようにしました（設定画面のスイッチ。初期値は OFF）。リグのメニューで設定し直す必要がなくなります
+・Pi 経由では、接続中は音声＝MIC+USB、データ＝USB にします。通信が 30 秒途絶えると、Pi が変調入力を接続前の設定に戻します
+・CI-V の Wi-Fi／LAN 直結では、アプリから音声や F2A を送る間だけ音声側を Wi-Fi にします。切り替えられないときは、無変調の電波を出さないよう送信を止めます
+・対象：IC-705 / IC-905 / IC-9700 / IC-7610 / IC-7300MK2 / IC-7110（IC-7300 は Pi 経由のみ）。Bluetooth の CI-V と他社機では何も変えません
+【CW 自動応答・受信デコード】
+・レポートの交換中は、相手が BK／K で渡してくるのを待ってから返すようにしました
+・CW 受信デコードに「ノイズレベル」を追加しました（初期値 OFF）。デコード欄の NL から設定すると、それより弱い音はデコードせず、信号がないときに意味のない文字が並ぶのを減らせます。設定はプロファイルごとに保存します
+【Main／Sub 機（FTX-1・IC-7110・IC-9700・IC-7610）】
+・「DW ON／OFF」ボタンで、リグの2波受信（デュアルワッチ）を切り替えられます。VFO ボタンは Main ⇔ Sub の切り替えです
+【Pi・M5】
+・Pi API を 5.02 に更新（アプリ更新後に Admin → Update Pi が必要）。Update Hamlib は不要です（v5.00 で IC-7110 用に実行していない場合を除く）。mfsk-core は 0.18.0、M5 ファームウェアは 4.21 のまま
+・Update Pi で、CW の打鍵を中継するプログラム（cw_bridge.py）も更新するようにしました
 
 ●v5.00 の変更点（v4.50 との比較）
 【IC-7110】
@@ -1848,12 +1898,12 @@ BLE CW中継を使う場合（DualKey-BLE / RemoteKeyer-BLE）:
 
 ●ソースコード・ビルド方法
 GitHub の以下フォルダにソースを公開しています。
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.00/M5CoreHamCAT_iOS
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.02/M5CoreHamCAT_iOS
 
-ソースは WifiRigCTRL_iOS_v5.00_src.zip にまとめています
+ソースは WifiRigCTRL_iOS_v5.02_src.zip にまとめています
 （README.md / LICENSES.md / PRIVACY_POLICY は zip の外にもあります）。
 
-  1. WifiRigCTRL_iOS_v5.00_src.zip をダウンロードして展開
+  1. WifiRigCTRL_iOS_v5.02_src.zip をダウンロードして展開
   2. Xcode 15 以上で WifiRigCTRL_iOS.xcodeproj を開く
   3. Signing & Capabilities で開発者アカウントを設定
   4. ターゲットデバイスを iPhone / iPad に設定してビルド
@@ -1862,11 +1912,11 @@ Swift Package Manager で Citadel（SSH クライアント、MIT）を使用し�
 
 ●Raspberry Pi セットアップ
 M5Core版・Android版と同じ手順でセットアップしてください。
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.00/RaspberryPiSetup
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.02/RaspberryPiSetup
 
 ●外出先からの接続（WireGuard VPN）
 Android版と同様、自宅外から接続する場合は WireGuard のセットアップが必要です。
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.00/WireGuard
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.02/WireGuard
 
 2026/10/7
 以上。

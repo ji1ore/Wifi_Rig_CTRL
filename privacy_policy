@@ -1,7 +1,7 @@
 # WifiRigCTRL — Privacy Policy / プライバシーポリシー
 
 **WifiRigCTRL (Android / iOS)**
-Last updated: 2026-12-29（v5.00）
+Last updated: 2026-12-29（v5.02）
 
 ---
 

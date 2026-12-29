@@ -61,6 +61,9 @@ This README has been refreshed to cover every device shipped in v2.20
 description for each M5 firmware, plus a new section (⑦) introducing WifiRigCTRL for iOS.
 
 2026/12/29
+v5.02 released — more ways to key CW. Straight to the rig's USB: via the Pi, key the rig with RTS or DTR on its USB port (confirmed on the FTX-1F). Direct CI-V: use a paddle without a Pi through a Wifi_Rig_CW Server in Wi-Fi mode. F2A Keyer Link: this USB key interface (not on sale yet) is supported. Icom rigs: the MOD Input can be switched automatically (off by default). CW auto reply: during the report exchange the app waits for the other station to hand over with BK or K. Main/Sub rigs (FTX-1, IC-7110 and others): a "DW ON/OFF" button switches dual receive. How to connect a key is explained in the in-app help and in "Wifi_Rig_CTRL_CW_Connection_Manual_EN.pdf" in the v5.02 folder. This version updates the Pi API to 5.02 (run Admin -> Update Pi after updating the app; Update Hamlib is not needed). M5 firmware stays at 4.21. v5.01 was not released. See ⑥⑦ for details.
+
+2026/12/29
 v5.00 released — Icom IC-7110 support and FT8 message history. IC-7110: works via the Pi and over direct CI-V. The VFO button selects MAIN / SUB and a long-press swaps them. The rig transmits on MAIN only, so transmitting from the app is blocked while SUB is selected. Via the Pi, run Update Pi and Update Hamlib once each after updating the app. Some functions have not been confirmed on a real rig yet. FT8: messages sent and received are kept on the device for 90 days and can be viewed by period; contacts missing from the log can be found and added, and auto QSOs are logged at RR73. CW: quicker return to receive after text sent via the Pi; long-press BK-IN to choose the recovery speed (Icom rigs); fixed text not being transmitted on the FTX-1. D-STAR: the repeater list can be imported from Icom Japan's page inside the app, and the shift direction (duplex) is now set correctly. Other: NR turns off automatically in FM, D-STAR, FT8 and RTTY, speech is no longer cut off when PTT is released, and sudden loud RX audio is limited. VPN: fixed audio and control stopping about every 2 minutes; if you already use the VPN, clear "Persistent keepalive" in the WireGuard app. This version updates the Pi API to 5.00 (run Admin -> Update Pi after updating the app; mfsk-core stays at 0.18.0). M5 firmware stays at 4.21. See ⑥⑦ for details.
 
 2026/12/21
@@ -245,7 +248,7 @@ Microphone capable of sending audio to the radio (e.g., wireless mic)
 
 ③ Setup Procedure (Raspberry Pi Zero 2W)
 Follow the instructions in:
-https://github.com/ji1ore/Wifi_Rig_CTRL/blob/main/v5.00/RaspberryPiSetup/readme.txt
+https://github.com/ji1ore/Wifi_Rig_CTRL/blob/main/v5.02/RaspberryPiSetup/readme.txt
 
 Main steps:
 
@@ -270,10 +273,10 @@ from the desktop without SSH:
 Use M5Burner to write the firmware.
 
 Source code is available here, one folder per board:
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.00/M5CoreHamCAT_Core2Tough
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.00/M5CoreHamCAT_Core2
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.00/M5CoreHamCAT_CoreS3SE
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.00/M5CoreHamCAT_M5StopWatch
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.02/M5CoreHamCAT_Core2Tough
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.02/M5CoreHamCAT_Core2
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.02/M5CoreHamCAT_CoreS3SE
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.02/M5CoreHamCAT_M5StopWatch
 
 The source is intended to be compiled using PlatformIO on Visual Studio Code.
 
@@ -346,11 +349,36 @@ During this time, audio may drop for a few seconds.
 
 On M5Core2, you may need to press and hold slightly longer on the main screen.
 
-⑥ Android Version (Wifi_RIG_CTRL_ForAndroid v5.00)
+⑥ Android Version (Wifi_RIG_CTRL_ForAndroid v5.02)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Starting from v1.30, an Android smartphone app is available as an alternative to the M5CoreS3SE for remote rig control. (Latest: v5.00)
+Starting from v1.30, an Android smartphone app is available as an alternative to the M5CoreS3SE for remote rig control. (Latest: v5.02)
 No M5Core / Module Audio / Unit Encoder hardware is required.
 The Raspberry Pi setup is the same as for the M5Core version.
+
+● What's New in v5.02 (compared to v5.00)
+[CW keying]
+- New keying method "Direct to the rig's USB": key CW with RTS or DTR on a USB port other than the CAT port (via the Pi, PC keying). You can use a paddle without a Wifi_Rig_CW Server. Confirmed on the FTX-1F (RTS)
+- Paddle keying in CW now works over direct CI-V too. Only the keying is sent straight to a Wifi_Rig_CW Server in Wi-Fi mode (no Pi; set its address in the keyer area)
+- Added support for the F2A Keyer Link (a USB key interface, not on sale yet). Use it for CW via the Pi, and for F2A in FM and D-STAR. In FM over direct CI-V, the Link and the app are all you need. The keyer type (Auto / Straight key / Iambic A / Iambic B) can be chosen on the main screen
+- Connects over USB to the Wifi_Rig_CW client Ver1.44 (ATOM S3 Lite / Chain DualKey). iPhone and iPad work over a USB cable too (the firmware will be released on GitHub, ji1ore/Wifi_Rig_CW, and M5Burner)
+- The Pi port used for keying can be chosen from the keyer area of the main screen. Ports in use by the rig are marked, and the app shows whether the chosen port works. The keying method, port and buffer (BLE Delay) are saved for each profile
+- Added "Connecting a key for CW" to the in-app manual (choosing a method, steps for each device, evening out delays away from home, troubleshooting). PDF versions are on GitHub
+[MOD Input (Icom rigs)]
+- The MOD Input of Icom rigs can be switched automatically (a switch on the settings screen, off by default), so you no longer need to change it in the rig's menu
+- Via the Pi: voice = MIC+USB and data = USB while connected. If there is no contact for 30 seconds, the Pi restores the MOD Input to what it was before connecting
+- Direct CI-V over Wi-Fi / LAN: voice is set to Wi-Fi only while the app sends voice or F2A. If it cannot be switched, the app does not transmit, to avoid an unmodulated signal
+- Supported: IC-705 / IC-905 / IC-9700 / IC-7610 / IC-7300MK2 / IC-7110 (IC-7300 via the Pi only). Nothing is changed over Bluetooth CI-V or on other brands
+[CW auto reply and decode]
+- During the report exchange, the app now waits for the other station to hand over with BK or K before replying
+- Added a "Noise level" for CW decode (off by default). Set it from NL in the decode area; weaker audio is not decoded, so fewer meaningless characters appear when there is no signal. Saved for each profile
+[Main/Sub rigs (FTX-1, IC-7110, IC-9700, IC-7610)]
+- A "DW ON/OFF" button turns the rig's dual receive (Dualwatch) on or off. The VFO button switches Main and Sub
+[Fixes]
+- CI-V (Wi-Fi): fixed reconnecting sometimes failing, for example after the app was force-closed
+- Via the Pi: fixed the CW relay restarting every time a dialog was closed, which stopped keying for a while
+[Pi and M5]
+- Pi API updated to 5.02 (run Admin -> Update Pi after updating the app). Update Hamlib is not needed (unless you use the IC-7110 and did not run it for v5.00). mfsk-core stays at 0.18.0 and the M5 firmware at 4.21
+- Update Pi now also updates the program that relays CW keying (cw_bridge.py)
 
 ● What's New in v5.00 (compared to v4.50)
 [IC-7110]
@@ -1450,19 +1478,19 @@ For BLE CW relay (DualKey-BLE / RemoteKeyer-BLE):
 Install it from Google Play:
 https://play.google.com/store/apps/details?id=com.ji1ore.wifi_rig_ctrl
 
-To install from the APK instead, download Wifi_RIG_CTRL_v5.00.apk from the folder below,
+To install from the APK instead, download Wifi_RIG_CTRL_v5.02.apk from the folder below,
 enable "Install unknown apps" in Android settings, and tap the APK to install.
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.00/M5CoreHamCAT_Android
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.02/M5CoreHamCAT_Android
 (Since v4.23 the app bundles DeepCW, so the APK is about 60 MB.)
 
-Source code is published as Wifi_RIG_CTRL_Android_v5.00_src.zip in the following folder:
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.00/M5CoreHamCAT_Android
+Source code is published as Wifi_RIG_CTRL_Android_v5.02_src.zip in the following folder:
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.02/M5CoreHamCAT_Android
 (unzip and open in Android Studio to build).
 The zip also bundles the core sources of ft8_lib (kgoba/ft8_lib, MIT license) and kissfft (BSD-3-Clause) used by the JNI module. As of v3.32, the GPL-3.0 mfsk-core has been removed from the app itself and on-device FT8/FT4 is unified on ft8_lib (mfsk-core is used only server-side on the Raspberry Pi).
 
 ● Raspberry Pi Setup
 Follow the same setup procedure as for the M5Core version.
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.00/RaspberryPiSetup
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.02/RaspberryPiSetup
 
 Upgrading from v2.03 or later: use the "Update" → "Update Pi" button in the app
 Hamlib 4.7.2 (added in v2.12): use the "Update" → "Update Hamlib" button in the app
@@ -1472,20 +1500,42 @@ Upgrading from v2.02 or earlier: first-time manual scp required
 
 ● Remote Access from Outside Home (WireGuard VPN)
 If connecting from outside your home network (e.g., via mobile data), WireGuard setup is required.
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.00/WireGuard
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.02/WireGuard
 (v3.19 adds a ufw allow rule for UDP 5001, used for device discovery. If ufw is already configured,
  re-run WireGuard setup after updating the Pi to the latest api.py.)
 
-⑦ iOS Version (WifiRigCTRL for iOS v5.00)
+⑦ iOS Version (WifiRigCTRL for iOS v5.02)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 An iPhone/iPad app that offers the same kind of remote rig control as the M5CoreS3SE,
-with source published on GitHub since v2.17 (latest: v5.00).
+with source published on GitHub since v2.17 (latest: v5.02).
 As with the Android app, no M5Core / Module Audio / Unit Encoder hardware is required.
 Raspberry Pi setup is identical to the M5Core and Android versions.
 
 ● App Store status
 Available on the App Store: https://apps.apple.com/jp/app/wifi-rig-ctrl/id6788414941
 You can also build it from source with Xcode (see "Build" below).
+
+● What's New in v5.02 (compared to v5.00)
+[CW keying]
+- New keying method "Direct to the rig's USB": key CW with RTS or DTR on a USB port other than the CAT port (via the Pi, PC keying). You can use a paddle without a Wifi_Rig_CW Server. Confirmed on the FTX-1F (RTS)
+- Paddle keying in CW now works over direct CI-V too. Only the keying is sent straight to a Wifi_Rig_CW Server in Wi-Fi mode (no Pi; set its address in the keyer area)
+- Added support for the F2A Keyer Link (a USB key interface, not on sale yet). Use it for CW via the Pi, and for F2A in FM and D-STAR. In FM over direct CI-V, the Link and the app are all you need. The keyer type (Auto / Straight key / Iambic A / Iambic B) can be chosen on the main screen
+- Connects over USB to the Wifi_Rig_CW client Ver1.44 (ATOM S3 Lite / Chain DualKey). iPhone and iPad work over a USB cable too (the firmware will be released on GitHub, ji1ore/Wifi_Rig_CW, and M5Burner)
+- The Pi port used for keying can be chosen from the keyer area of the main screen. Ports in use by the rig are marked, and the app shows whether the chosen port works. The keying method, port and buffer (BLE Delay) are saved for each profile
+- Added "Connecting a key for CW" to the in-app manual (choosing a method, steps for each device, evening out delays away from home, troubleshooting). PDF versions are on GitHub
+[MOD Input (Icom rigs)]
+- The MOD Input of Icom rigs can be switched automatically (a switch on the settings screen, off by default), so you no longer need to change it in the rig's menu
+- Via the Pi: voice = MIC+USB and data = USB while connected. If there is no contact for 30 seconds, the Pi restores the MOD Input to what it was before connecting
+- Direct CI-V over Wi-Fi / LAN: voice is set to Wi-Fi only while the app sends voice or F2A. If it cannot be switched, the app does not transmit, to avoid an unmodulated signal
+- Supported: IC-705 / IC-905 / IC-9700 / IC-7610 / IC-7300MK2 / IC-7110 (IC-7300 via the Pi only). Nothing is changed over Bluetooth CI-V or on other brands
+[CW auto reply and decode]
+- During the report exchange, the app now waits for the other station to hand over with BK or K before replying
+- Added a "Noise level" for CW decode (off by default). Set it from NL in the decode area; weaker audio is not decoded, so fewer meaningless characters appear when there is no signal. Saved for each profile
+[Main/Sub rigs (FTX-1, IC-7110, IC-9700, IC-7610)]
+- A "DW ON/OFF" button turns the rig's dual receive (Dualwatch) on or off. The VFO button switches Main and Sub
+[Pi and M5]
+- Pi API updated to 5.02 (run Admin -> Update Pi after updating the app). Update Hamlib is not needed (unless you use the IC-7110 and did not run it for v5.00). mfsk-core stays at 0.18.0 and the M5 firmware at 4.21
+- Update Pi now also updates the program that relays CW keying (cw_bridge.py)
 
 ● What's New in v5.00 (compared to v4.50)
 [IC-7110]
@@ -2114,12 +2164,12 @@ For BLE CW relay (DualKey-BLE / RemoteKeyer-BLE):
 
 ● Source Code / Build
 Source is published in the following GitHub folder:
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.00/M5CoreHamCAT_iOS
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.02/M5CoreHamCAT_iOS
 
-Source is packaged as WifiRigCTRL_iOS_v5.00_src.zip
+Source is packaged as WifiRigCTRL_iOS_v5.02_src.zip
 (README.md / LICENSES.md / PRIVACY_POLICY are also available outside the zip).
 
-  1. Download and unzip WifiRigCTRL_iOS_v5.00_src.zip
+  1. Download and unzip WifiRigCTRL_iOS_v5.02_src.zip
   2. Open WifiRigCTRL_iOS.xcodeproj in Xcode 15 or later
   3. Set your developer account under Signing & Capabilities
   4. Set the target device to iPhone / iPad and build
@@ -2128,12 +2178,12 @@ Uses Citadel (SSH client, MIT) via Swift Package Manager; Xcode fetches it on th
 
 ● Raspberry Pi Setup
 Follow the same setup procedure as for the M5Core and Android versions.
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.00/RaspberryPiSetup
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.02/RaspberryPiSetup
 
 ● Remote Access from Outside Home (WireGuard VPN)
 As with the Android version, WireGuard setup is required to connect from outside your
 home network.
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.00/WireGuard
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.02/WireGuard
 
 2026/10/7
 --

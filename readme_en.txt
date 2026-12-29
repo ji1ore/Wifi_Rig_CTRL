@@ -60,6 +60,9 @@ This README has been refreshed to cover every device shipped in v2.20
 (M5Core2 / M5Core2 Tough / M5CoreS3SE / Android / iOS). Added a short M5Burner-style
 description for each M5 firmware, plus a new section (⑦) introducing WifiRigCTRL for iOS.
 
+2026/12/30
+v5.021 released (Android only) — when you connect the F2A Keyer Link by USB, Wifi_Rig_CTRL is now offered as one of the apps to open. Link firmware Ver1.09 is supported too. The Raspberry Pi, iOS and M5 parts stay at v5.02 with no changes.
+
 2026/12/29
 v5.02 released — more ways to key CW. Straight to the rig's USB: via the Pi, key the rig with RTS or DTR on its USB port (confirmed on the FTX-1F). Direct CI-V: use a paddle without a Pi through a Wifi_Rig_CW Server in Wi-Fi mode. F2A Keyer Link: this USB key interface (not on sale yet) is supported. Icom rigs: the MOD Input can be switched automatically (off by default). CW auto reply: during the report exchange the app waits for the other station to hand over with BK or K. Main/Sub rigs (FTX-1, IC-7110 and others): a "DW ON/OFF" button switches dual receive. How to connect a key is explained in the in-app help and in "Wifi_Rig_CTRL_CW_Connection_Manual_EN.pdf" in the v5.02 folder. This version updates the Pi API to 5.02 (run Admin -> Update Pi after updating the app; Update Hamlib is not needed). M5 firmware stays at 4.21. v5.01 was not released. See ⑥⑦ for details.
 
@@ -349,11 +352,17 @@ During this time, audio may drop for a few seconds.
 
 On M5Core2, you may need to press and hold slightly longer on the main screen.
 
-⑥ Android Version (Wifi_RIG_CTRL_ForAndroid v5.02)
+⑥ Android Version (Wifi_RIG_CTRL_ForAndroid v5.021)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Starting from v1.30, an Android smartphone app is available as an alternative to the M5CoreS3SE for remote rig control. (Latest: v5.02)
+Starting from v1.30, an Android smartphone app is available as an alternative to the M5CoreS3SE for remote rig control. (Latest: v5.021)
 No M5Core / Module Audio / Unit Encoder hardware is required.
 The Raspberry Pi setup is the same as for the M5Core version.
+
+● What's New in v5.021 (compared to v5.02)
+- F2A Keyer Link: when you connect it by USB, Wifi_Rig_CTRL is now offered as one of the apps to open. Choosing it opens the app and connects to the Link
+- F2A Keyer Link: it is now recognised by its product name instead of its USB ID, so Link firmware Ver1.09 no longer shows "unsupported". Earlier firmware still works
+- The "End" button on the RIG CONNECT screen is now at the top right and stays visible while you scroll
+- Pi API stays at 5.02 and the M5 firmware at 4.21. If you already ran Update Pi for v5.02, you do not need to run it again
 
 ● What's New in v5.02 (compared to v5.00)
 [CW keying]
@@ -1478,13 +1487,13 @@ For BLE CW relay (DualKey-BLE / RemoteKeyer-BLE):
 Install it from Google Play:
 https://play.google.com/store/apps/details?id=com.ji1ore.wifi_rig_ctrl
 
-To install from the APK instead, download Wifi_RIG_CTRL_v5.02.apk from the folder below,
+To install from the APK instead, download Wifi_RIG_CTRL_v5.021.apk from the folder below,
 enable "Install unknown apps" in Android settings, and tap the APK to install.
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.02/M5CoreHamCAT_Android
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.021/M5CoreHamCAT_Android
 (Since v4.23 the app bundles DeepCW, so the APK is about 60 MB.)
 
-Source code is published as Wifi_RIG_CTRL_Android_v5.02_src.zip in the following folder:
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.02/M5CoreHamCAT_Android
+Source code is published as Wifi_RIG_CTRL_Android_v5.021_src.zip in the following folder:
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.021/M5CoreHamCAT_Android
 (unzip and open in Android Studio to build).
 The zip also bundles the core sources of ft8_lib (kgoba/ft8_lib, MIT license) and kissfft (BSD-3-Clause) used by the JNI module. As of v3.32, the GPL-3.0 mfsk-core has been removed from the app itself and on-device FT8/FT4 is unified on ft8_lib (mfsk-core is used only server-side on the Raspberry Pi).
 

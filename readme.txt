@@ -57,6 +57,9 @@ readmeを最新化し、Ver2.20対応の全デバイス（M5Core2 / M5Core2 Toug
 2026/12/29
 Ver5.00にて、Icom IC-7110 に対応し、FT8 の送受信履歴を追加しました。【IC-7110】Pi 経由・CI-V 直結で使えます。VFO ボタンで MAIN／SUB を切り替え、長押しで入れ替えます。リグが MAIN でしか送信しないため、SUB を操作している間はアプリからの送信を止めます。Pi 経由では、アプリ更新後に Update Pi と Update Hamlib を1回ずつ実行してください。実機でまだ確認できていない機能があります。【FT8】送受信したメッセージを端末に90日保存し、期間を指定して見られます。ログに無い交信を探して登録でき、自動 QSO のログは RR73 の時点で記録します。【CW】Pi 経由の定型文送信のあと、受信に戻るまでの時間を短くしました。BK-IN の長押しで復帰の速さを選べます（Icom 機）。FTX-1 で定型文が送信されなかった問題を修正しました。【D-STAR】レピーター一覧を、アイコムのページからアプリ内で取り込めるようにしました。シフト方向（DUP）が正しく設定されない問題も修正しました。【その他】NR を FM・D-STAR・FT8・RTTY で自動で OFF にします。PTT を離したときに話し終わりが切れる問題を修正し、急に大きくなった受信音を抑えます。【VPN】約2分おきに音や操作が止まることがある問題に対策しました。設定済みの方は WireGuard の「持続的キープアライブ」を空欄にしてください。本バージョンは Pi API を 5.00 に更新します（アプリ更新後に Admin → Update Pi が必要。mfsk-core は 0.18.0 のまま）。M5 のファームウェアは 4.21 のままです。主な変更点は⑥⑦を参照ください。
 --
+2026/12/30
+Ver5.021（Android 版だけの更新）にて、F2A Keyer Link を USB でつないだとき、「開くアプリ」の候補に Wifi_Rig_CTRL も出るようにしました。Link の新しいファーム Ver1.09 にも対応しています。Raspberry Pi・iOS・M5 は v5.02 のままで、変更はありません。
+--
 2026/12/29
 Ver5.02にて、CW の打鍵の方法を増やしました。【リグの USB へ直接】Pi 経由で、リグの USB ポートの RTS／DTR を使って打鍵できます。FTX-1F で動作を確認しています。【CI-V 直結】Wi-Fi モードの Wifi_Rig_CW Server を使って、Pi 無しでもパドルで打てます。【F2A Keyer Link】USB の電鍵インターフェース（頒布準備中）に対応しました。【アイコム機】変調入力を自動で切り替えられます（初期値 OFF）。【CW 自動応答】レポートの交換中は、相手が BK／K で渡してくるのを待ってから返します。【Main／Sub 機】FTX-1・IC-7110 などで、2波受信（デュアルワッチ）を「DW ON／OFF」ボタンで切り替えられます。電鍵のつなぎ方は、アプリのヘルプと v5.02 フォルダの「Wifi_Rig_CTRL_CW接続マニュアル.pdf」にまとめました。Pi API を 5.02 に更新したので、アプリ更新後に Admin → Update Pi を実行してください（Update Hamlib は不要）。M5 ファームウェアは 4.21 のままです。Ver5.01 は公開していません。詳しくは⑥⑦を参照してください。
 
@@ -287,12 +290,18 @@ CATデバイスの選択を間違えると接続できませんのでご注意�
 音声は遅延防止のために10分ごとに再接続しています。そのタイミングで数秒聞こえなくなりますのでご了承ください。
 M5Core2の場合、メイン画面上の操作を長押し気味にする必要があります。
 
-⑥ Android版について（Wifi_RIG_CTRL_ForAndroid v5.02）
+⑥ Android版について（Wifi_RIG_CTRL_ForAndroid v5.021）
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 M5CoreS3SE の代わりに Android スマートフォンでリグをリモート制御できる
-アプリを v1.30 より公開しています（最新版：v5.02）。
+アプリを v1.30 より公開しています（最新版：v5.021）。
 M5Core/Module Audio/Unit Encoder 等のハードウェアは不要です。
 Raspberry Pi のセットアップは M5Core 版と共通です。
+
+●v5.021 の変更点（v5.02 との比較）
+・F2A Keyer Link：USB でつなぐと、「開くアプリ」の候補に Wifi_Rig_CTRL も出るようにしました。選ぶとアプリが開き、Link につながります
+・F2A Keyer Link：見分け方を USB の番号から製品名に変えました。Link の新しいファーム Ver1.09 をつないでも「unsupported」と表示されません。以前のファームもそのまま使えます
+・RIG CONNECT 画面の「終了」ボタンを右上に移しました。画面をスクロールしても押せます
+・Pi API は 5.02、M5 ファームウェアは 4.21 のままです。v5.02 で Update Pi を済ませていれば、もう一度行う必要はありません
 
 ●v5.02 の変更点（v5.00 との比較）
 【CW の打鍵】
@@ -1310,13 +1319,13 @@ BLE CW中継を使う場合（DualKey-BLE / RemoteKeyer-BLE）:
 Google Play からインストールしてください。
 https://play.google.com/store/apps/details?id=com.ji1ore.wifi_rig_ctrl
 
-APK から入れる場合は、以下フォルダの Wifi_RIG_CTRL_v5.02.apk をダウンロードし、
+APK から入れる場合は、以下フォルダの Wifi_RIG_CTRL_v5.021.apk をダウンロードし、
 Android の設定で「提供元不明のアプリ」を許可してから APK をタップしてインストールしてください。
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.02/M5CoreHamCAT_Android
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.021/M5CoreHamCAT_Android
 （v4.23 以降は DeepCW を同梱しているため APK が約 60MB あります）
 
-ソースコードは以下フォルダの Wifi_RIG_CTRL_Android_v5.02_src.zip として公開しています
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.02/M5CoreHamCAT_Android
+ソースコードは以下フォルダの Wifi_RIG_CTRL_Android_v5.021_src.zip として公開しています
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.021/M5CoreHamCAT_Android
 （展開して Android Studio で開けばビルド可能）。
 zip には JNI 用の ft8_lib（kgoba/ft8_lib、MIT ライセンス）と kissfft（BSD-3-Clause）のコアソースも同梱しています。v3.32 より、GPL-3.0 の mfsk-core はアプリ本体から除去し、端末内蔵 FT8/FT4 は ft8_lib に統一しました（mfsk-core は Raspberry Pi サーバー側でのみ使用）。
 

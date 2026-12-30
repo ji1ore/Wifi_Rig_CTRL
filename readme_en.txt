@@ -60,6 +60,12 @@ This README has been refreshed to cover every device shipped in v2.20
 (M5Core2 / M5Core2 Tough / M5CoreS3SE / Android / iOS). Added a short M5Burner-style
 description for each M5 firmware, plus a new section (⑦) introducing WifiRigCTRL for iOS.
 
+2026/12/31
+v5.04 released — the app's NR now controls the rig's own noise reduction (ON/OFF and level), also over direct CI-V. The former 1-5 NR processed on the Pi has been removed. CW auto reply: correct the other station's call yourself, closing "TU 73 EE", and an adjustable wait before replying. FT8 via the Pi: fixed transmitting on after the other station's 73. Android: received audio can be amplified up to 2x. iOS: the default CW width is now 500 Hz. The Pi API is updated to 5.04, so run Admin -> Update Pi after updating the app (Update Hamlib is not needed). M5 firmware stays at 4.21. See ⑥ and ⑦ for details.
+
+2026/12/30
+v5.03 released (Android and iOS apps only) — fixed a delay of about 5 seconds in the CW auto reply. SSTV uses less memory when you choose a large photo or open the list of received pictures. The Raspberry Pi and M5 parts stay at v5.02 with no changes.
+
 2026/12/30
 v5.021 released (Android only) — when you connect the F2A Keyer Link by USB, Wifi_Rig_CTRL is now offered as one of the apps to open. Link firmware Ver1.09 is supported too. The Raspberry Pi, iOS and M5 parts stay at v5.02 with no changes.
 
@@ -251,7 +257,7 @@ Microphone capable of sending audio to the radio (e.g., wireless mic)
 
 ③ Setup Procedure (Raspberry Pi Zero 2W)
 Follow the instructions in:
-https://github.com/ji1ore/Wifi_Rig_CTRL/blob/main/v5.02/RaspberryPiSetup/readme.txt
+https://github.com/ji1ore/Wifi_Rig_CTRL/blob/main/v5.04/RaspberryPiSetup/readme.txt
 
 Main steps:
 
@@ -352,11 +358,32 @@ During this time, audio may drop for a few seconds.
 
 On M5Core2, you may need to press and hold slightly longer on the main screen.
 
-⑥ Android Version (Wifi_RIG_CTRL_ForAndroid v5.021)
+⑥ Android Version (Wifi_RIG_CTRL_ForAndroid v5.04)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Starting from v1.30, an Android smartphone app is available as an alternative to the M5CoreS3SE for remote rig control. (Latest: v5.021)
+Starting from v1.30, an Android smartphone app is available as an alternative to the M5CoreS3SE for remote rig control. (Latest: v5.04)
 No M5Core / Module Audio / Unit Encoder hardware is required.
 The Raspberry Pi setup is the same as for the M5Core version.
+
+● What's New in v5.04 (compared to v5.03)
+- NR (noise reduction) now controls the rig's own NR: ON/OFF and level (0-15 on Icom and the FT-991, 1-10 on the FTX-1). Changes made on the rig are shown too, and it also works over direct CI-V. The former 1-5 NR processed on the Pi has been removed
+- NR turns off automatically on the FT8/FT4 and RTTY screens and is restored when you close them. It is no longer turned off in FM and D-STAR
+- NR on the FTX-1 and FT-991 has not been tested on a real rig yet
+- Volume: the right half of Vol on the main screen amplifies the received audio up to 2x (sudden loud sounds are limited; decoding is not affected)
+- CW auto reply: added FIX CALL, so you can correct the other station's call yourself (correct and resend / correct only / correct the last log entry). Type it or pick one of the calls on screen
+- CW auto reply (HUNT): when the other station closes with "73 TU EE" or similar, it now answers "TU 73 E E". It stays silent if they have already moved on
+- CW auto reply: the wait before replying can be set under TEXT (Auto, or 0.5 to 5.0 seconds)
+- CW auto reply: better handling of calls that are read incompletely or split up, and of shortened reports such as 5AN
+- CW decode: removed the decode-time NR (narrow filter). It muffled the received audio when left on
+- FT8/FT4 (via the Pi): moves on to the next message as soon as the other station's reply is decoded, without waiting for the rest
+- FT8/FT4 (via the Pi): if the other station's 73 is decoded after your transmission has started, it stops or goes on to the next CQ. After three RR73s with no answer, the contact is closed as complete
+- Pi API updated to 5.04. Run Admin -> Update Pi after updating the app (needed for the NR and FT8 changes; Update Hamlib is not needed). mfsk-core stays at 0.18.0 and the M5 firmware at 4.21
+
+● What's New in v5.03 (compared to v5.021)
+- CW auto reply: fixed a delay of about 5 seconds that could occur when the other station's report and BK/K were read as one word (such as "UR599K")
+- SSTV: the picture to send is now scaled down while it is read, so choosing a large photo uses much less memory
+- SSTV: the list of received pictures now loads only the ones on screen (previously up to 100 at once)
+- Removed unused data from the app
+- Pi API stays at 5.02 and the M5 firmware at 4.21. If you already ran Update Pi for v5.02, you do not need to run it again
 
 ● What's New in v5.021 (compared to v5.02)
 - F2A Keyer Link: when you connect it by USB, Wifi_Rig_CTRL is now offered as one of the apps to open. Choosing it opens the app and connects to the Link
@@ -1487,19 +1514,19 @@ For BLE CW relay (DualKey-BLE / RemoteKeyer-BLE):
 Install it from Google Play:
 https://play.google.com/store/apps/details?id=com.ji1ore.wifi_rig_ctrl
 
-To install from the APK instead, download Wifi_RIG_CTRL_v5.021.apk from the folder below,
+To install from the APK instead, download Wifi_RIG_CTRL_v5.04.apk from the folder below,
 enable "Install unknown apps" in Android settings, and tap the APK to install.
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.021/M5CoreHamCAT_Android
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.04/M5CoreHamCAT_Android
 (Since v4.23 the app bundles DeepCW, so the APK is about 60 MB.)
 
-Source code is published as Wifi_RIG_CTRL_Android_v5.021_src.zip in the following folder:
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.021/M5CoreHamCAT_Android
+Source code is published as Wifi_RIG_CTRL_Android_v5.04_src.zip in the following folder:
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.04/M5CoreHamCAT_Android
 (unzip and open in Android Studio to build).
 The zip also bundles the core sources of ft8_lib (kgoba/ft8_lib, MIT license) and kissfft (BSD-3-Clause) used by the JNI module. As of v3.32, the GPL-3.0 mfsk-core has been removed from the app itself and on-device FT8/FT4 is unified on ft8_lib (mfsk-core is used only server-side on the Raspberry Pi).
 
 ● Raspberry Pi Setup
 Follow the same setup procedure as for the M5Core version.
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.02/RaspberryPiSetup
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.04/RaspberryPiSetup
 
 Upgrading from v2.03 or later: use the "Update" → "Update Pi" button in the app
 Hamlib 4.7.2 (added in v2.12): use the "Update" → "Update Hamlib" button in the app
@@ -1513,16 +1540,36 @@ https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.02/WireGuard
 (v3.19 adds a ufw allow rule for UDP 5001, used for device discovery. If ufw is already configured,
  re-run WireGuard setup after updating the Pi to the latest api.py.)
 
-⑦ iOS Version (WifiRigCTRL for iOS v5.02)
+⑦ iOS Version (WifiRigCTRL for iOS v5.04)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 An iPhone/iPad app that offers the same kind of remote rig control as the M5CoreS3SE,
-with source published on GitHub since v2.17 (latest: v5.02).
+with source published on GitHub since v2.17 (latest: v5.04).
 As with the Android app, no M5Core / Module Audio / Unit Encoder hardware is required.
 Raspberry Pi setup is identical to the M5Core and Android versions.
 
 ● App Store status
 Available on the App Store: https://apps.apple.com/jp/app/wifi-rig-ctrl/id6788414941
 You can also build it from source with Xcode (see "Build" below).
+
+● What's New in v5.04 (compared to v5.03)
+- NR (noise reduction) now controls the rig's own NR: ON/OFF and level (0-15 on Icom and the FT-991, 1-10 on the FTX-1). Changes made on the rig are shown too, and it also works over direct CI-V. The former 1-5 NR processed on the Pi has been removed
+- NR turns off automatically on the FT8/FT4 and RTTY screens and is restored when you close them. It is no longer turned off in FM and D-STAR
+- NR on the FTX-1 and FT-991 has not been tested on a real rig yet
+- CW auto reply: added FIX CALL, so you can correct the other station's call yourself (correct and resend / correct only / correct the last log entry). Type it or pick one of the calls on screen
+- CW auto reply (HUNT): when the other station closes with "73 TU EE" or similar, it now answers "TU 73 E E". It stays silent if they have already moved on
+- CW auto reply: the wait before replying can be set under TEXT (Auto, or 0.5 to 5.0 seconds)
+- CW auto reply: better handling of calls that are read incompletely or split up, and of shortened reports such as 5AN
+- CW decode: removed the decode-time NR (narrow filter). It muffled the received audio when left on
+- The default CW width is now 500 Hz instead of 200 Hz. If yours is still 200 Hz, it is changed to 500 Hz once
+- FT8/FT4 (via the Pi): moves on to the next message as soon as the other station's reply is decoded, without waiting for the rest
+- FT8/FT4 (via the Pi): if the other station's 73 is decoded after your transmission has started, it stops or goes on to the next CQ. After three RR73s with no answer, the contact is closed as complete
+- Pi API updated to 5.04. Run Admin -> Update Pi after updating the app (needed for the NR and FT8 changes; Update Hamlib is not needed). mfsk-core stays at 0.18.0 and the M5 firmware at 4.21
+
+● What's New in v5.03 (compared to v5.02)
+- CW auto reply: fixed a delay of about 5 seconds that could occur when the other station's report and BK/K were read as one word (such as "UR599K")
+- SSTV: the photo to send is now scaled down when you choose it, so large photos use much less memory
+- SSTV: the list of received pictures now loads only the ones on screen (previously up to 100)
+- Pi API stays at 5.02 and the M5 firmware at 4.21. If you already ran Update Pi for v5.02, you do not need to run it again
 
 ● What's New in v5.02 (compared to v5.00)
 [CW keying]
@@ -2144,7 +2191,7 @@ Bug fixes:
 ● Features
 - Real-time display of RX frequency, mode, and signal strength
 - Change frequency, mode, power, squelch, and filter width
-- Play received audio through the speaker (with noise reduction)
+- Play received audio through the speaker; control the rig's own NR (on/off, level)
 - PTT ON/OFF and audio transmission (send microphone audio to the radio)
 - Wi-Fi PTT (PTT control via external devices such as M5Atom)
 - BLE CW relay (connect DualKey-BLE or RemoteKeyer-BLE via BLE to relay CW key signals;
@@ -2159,7 +2206,7 @@ Bug fixes:
 - Automatic eQSL upload, Smart Ham Log (Cloudlog-compatible) QSO upload, PSKReporter reception-report sending
 - Direct CI-V connection (IC-705 / IC-9700, no Raspberry Pi required. Supports frequency,
   mode, S-meter, PTT, RF power, squelch, BK-IN, mic TX, and RX audio. CW TX/BLE keyer are
-  partially supported; FT8, APRS, NR, and Wi-Fi PTT are not available in this mode)
+  partially supported; FT8, APRS, and Wi-Fi PTT are not available in this mode)
 
 ● Requirements
 - iPhone / iPad (iOS 17.0 or later)
@@ -2173,12 +2220,12 @@ For BLE CW relay (DualKey-BLE / RemoteKeyer-BLE):
 
 ● Source Code / Build
 Source is published in the following GitHub folder:
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.02/M5CoreHamCAT_iOS
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.04/M5CoreHamCAT_iOS
 
-Source is packaged as WifiRigCTRL_iOS_v5.02_src.zip
+Source is packaged as WifiRigCTRL_iOS_v5.04_src.zip
 (README.md / LICENSES.md / PRIVACY_POLICY are also available outside the zip).
 
-  1. Download and unzip WifiRigCTRL_iOS_v5.02_src.zip
+  1. Download and unzip WifiRigCTRL_iOS_v5.04_src.zip
   2. Open WifiRigCTRL_iOS.xcodeproj in Xcode 15 or later
   3. Set your developer account under Signing & Capabilities
   4. Set the target device to iPhone / iPad and build
@@ -2187,7 +2234,7 @@ Uses Citadel (SSH client, MIT) via Swift Package Manager; Xcode fetches it on th
 
 ● Raspberry Pi Setup
 Follow the same setup procedure as for the M5Core and Android versions.
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.02/RaspberryPiSetup
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.04/RaspberryPiSetup
 
 ● Remote Access from Outside Home (WireGuard VPN)
 As with the Android version, WireGuard setup is required to connect from outside your

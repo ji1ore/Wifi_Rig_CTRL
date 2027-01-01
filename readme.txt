@@ -57,6 +57,9 @@ readmeを最新化し、Ver2.20対応の全デバイス（M5Core2 / M5Core2 Toug
 2026/12/29
 Ver5.00にて、Icom IC-7110 に対応し、FT8 の送受信履歴を追加しました。【IC-7110】Pi 経由・CI-V 直結で使えます。VFO ボタンで MAIN／SUB を切り替え、長押しで入れ替えます。リグが MAIN でしか送信しないため、SUB を操作している間はアプリからの送信を止めます。Pi 経由では、アプリ更新後に Update Pi と Update Hamlib を1回ずつ実行してください。実機でまだ確認できていない機能があります。【FT8】送受信したメッセージを端末に90日保存し、期間を指定して見られます。ログに無い交信を探して登録でき、自動 QSO のログは RR73 の時点で記録します。【CW】Pi 経由の定型文送信のあと、受信に戻るまでの時間を短くしました。BK-IN の長押しで復帰の速さを選べます（Icom 機）。FTX-1 で定型文が送信されなかった問題を修正しました。【D-STAR】レピーター一覧を、アイコムのページからアプリ内で取り込めるようにしました。シフト方向（DUP）が正しく設定されない問題も修正しました。【その他】NR を FM・D-STAR・FT8・RTTY で自動で OFF にします。PTT を離したときに話し終わりが切れる問題を修正し、急に大きくなった受信音を抑えます。【VPN】約2分おきに音や操作が止まることがある問題に対策しました。設定済みの方は WireGuard の「持続的キープアライブ」を空欄にしてください。本バージョンは Pi API を 5.00 に更新します（アプリ更新後に Admin → Update Pi が必要。mfsk-core は 0.18.0 のまま）。M5 のファームウェアは 4.21 のままです。主な変更点は⑥⑦を参照ください。
 --
+2027/1/1
+Ver5.05（Android・iOS のアプリだけの更新）にて、CW 自動応答（HUNT）を改良しました。相手がほかの局と交信している間は呼ばないようにし、返事が自分あてか他局あてかの判定を表示して、ボタンで直せるようにしました。画面を切り替えるときなどに落ちることがある不具合も直しました。Pi API は 5.04、M5 ファームウェアは 4.21 のままです。詳しくは⑥⑦を参照してください。
+--
 2026/12/31
 Ver5.04にて、アプリの NR を、リグ本体の NR の操作（ON／OFF と強さ）に変えました。CI-V 直結でも使えます。以前の 1〜5 段階の NR（Pi 側の処理）は廃止しました。【CW 自動応答】相手のコールを手で直せる「コール訂正」、締めの「TU 73 EE」、返すまでの時間の設定を追加しました。【FT8】相手の 73 を受けた後も送信を続けることがある問題を修正しました（Pi 経由）。【Android】受信音を最大2倍まで大きくできます。【iOS】CW 帯域幅の初期値を 500Hz に変えました。Pi API を 5.04 に更新したので、アプリ更新後に Admin → Update Pi を実行してください（Update Hamlib は不要）。M5 ファームウェアは 4.21 のままです。詳しくは⑥⑦を参照してください。
 --
@@ -296,12 +299,21 @@ CATデバイスの選択を間違えると接続できませんのでご注意�
 音声は遅延防止のために10分ごとに再接続しています。そのタイミングで数秒聞こえなくなりますのでご了承ください。
 M5Core2の場合、メイン画面上の操作を長押し気味にする必要があります。
 
-⑥ Android版について（Wifi_RIG_CTRL_ForAndroid v5.04）
+⑥ Android版について（Wifi_RIG_CTRL_ForAndroid v5.05）
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 M5CoreS3SE の代わりに Android スマートフォンでリグをリモート制御できる
-アプリを v1.30 より公開しています（最新版：v5.04）。
+アプリを v1.30 より公開しています（最新版：v5.05）。
 M5Core/Module Audio/Unit Encoder 等のハードウェアは不要です。
 Raspberry Pi のセットアップは M5Core 版と共通です。
+
+●v5.05 の変更点（v5.04 との比較）
+・CW 自動応答（HUNT）：相手がほかの局と交信している間は呼ばないようにしました。「73」などの締めを聞いて、交信の途中に割り込むことがありました。「DE 相手コール K」「QRZ?」「CQ」で受付に戻ったと判断します。締めのあいさつだけで終わったときは、その後が静かなら呼びます
+・CW 自動応答（HUNT）：呼んだ後の返事を誰あてとみたか（自分・他局・迷い）を表示し、「自分あて」「他局あて」のボタンで直せるようにしました。「他局あて」は送信中でも止めて、待ちに戻ります
+・CW 自動応答（HUNT）：「TU DEJA1ABC K」のように DE とコールがつながって読めても、受付の合図と分かるようにしました
+・CW 自動応答（HUNT）：自局コールが少し崩れ、レポートがつながって読めた返事を、聞き直さずに受け取れるようにしました。他局のコールとレポートがつながった返事を、自分への返事と間違えることも減らしました
+・CW 自動応答（HUNT）：受付の合図や自分へのレポートがはっきり読めたときは、DeepCW の読みを待たずに返します
+・CW を受信している最中にメイン画面から別の画面へ移ると、まれにアプリが落ちる不具合を直しました
+・Pi API は 5.04 のままです。v5.04 で Update Pi を済ませていれば、もう一度行う必要はありません。まだの場合は、アプリの更新後に Admin → Update Pi を実行してください
 
 ●v5.04 の変更点（v5.03 との比較）
 ・NR（ノイズリダクション）：リグ本体の NR をアプリから操作するようにしました。ON／OFF と強さ（アイコム・FT-991 は 0〜15、FTX-1 は 1〜10）を変えられ、リグ側で変えた値も表示に反映します。CI-V 直結でも使えます。以前の 1〜5 段階の NR（Pi 側の処理）は廃止しました
@@ -1346,13 +1358,13 @@ BLE CW中継を使う場合（DualKey-BLE / RemoteKeyer-BLE）:
 Google Play からインストールしてください。
 https://play.google.com/store/apps/details?id=com.ji1ore.wifi_rig_ctrl
 
-APK から入れる場合は、以下フォルダの Wifi_RIG_CTRL_v5.04.apk をダウンロードし、
+APK から入れる場合は、以下フォルダの Wifi_RIG_CTRL_v5.05.apk をダウンロードし、
 Android の設定で「提供元不明のアプリ」を許可してから APK をタップしてインストールしてください。
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.04/M5CoreHamCAT_Android
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.05/M5CoreHamCAT_Android
 （v4.23 以降は DeepCW を同梱しているため APK が約 60MB あります）
 
-ソースコードは以下フォルダの Wifi_RIG_CTRL_Android_v5.04_src.zip として公開しています
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.04/M5CoreHamCAT_Android
+ソースコードは以下フォルダの Wifi_RIG_CTRL_Android_v5.05_src.zip として公開しています
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.05/M5CoreHamCAT_Android
 （展開して Android Studio で開けばビルド可能）。
 zip には JNI 用の ft8_lib（kgoba/ft8_lib、MIT ライセンス）と kissfft（BSD-3-Clause）のコアソースも同梱しています。v3.32 より、GPL-3.0 の mfsk-core はアプリ本体から除去し、端末内蔵 FT8/FT4 は ft8_lib に統一しました（mfsk-core は Raspberry Pi サーバー側でのみ使用）。
 
@@ -1372,16 +1384,25 @@ https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.02/WireGuard
 （v3.19 で ufw ファイアウォールにデバイス発見用 UDP 5001 の許可を追加。既に ufw 設定済みの場合は
 　最新 api.py 反映後に WireGuard 設定を再実行してください）
 
-⑦ iOS版について（WifiRigCTRL for iOS v5.04）
+⑦ iOS版について（WifiRigCTRL for iOS v5.05）
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 M5CoreS3SE の代わりに iPhone / iPad でリグをリモート制御できるアプリです。
-v2.17 よりソースコードをGitHubで公開しています（最新版：v5.04）。
+v2.17 よりソースコードをGitHubで公開しています（最新版：v5.05）。
 Android版と同様、M5Core/Module Audio/Unit Encoder 等のハードウェアは不要です。
 Raspberry Pi のセットアップは M5Core版・Android版と共通です。
 
 ●App Storeでの配信について
 App Store で配信中です: https://apps.apple.com/jp/app/wifi-rig-ctrl/id6788414941
 ソースコードから Xcode でビルドして使うこともできます（下記「ビルド方法」参照）。
+
+●v5.05 の変更点（v5.04 との比較）
+・CW 自動応答（HUNT）：相手がほかの局と交信している間は呼ばないようにしました。「73」などの締めを聞いて、交信の途中に割り込むことがありました。「DE 相手コール K」「QRZ?」「CQ」で受付に戻ったと判断します。締めのあいさつだけで終わったときは、その後が静かなら呼びます
+・CW 自動応答（HUNT）：呼んだ後の返事を誰あてとみたか（自分・他局・迷い）を表示し、「自分あて」「他局あて」のボタンで直せるようにしました。「他局あて」は送信中でも止めて、待ちに戻ります
+・CW 自動応答（HUNT）：「TU DEJA1ABC K」のように DE とコールがつながって読めても、受付の合図と分かるようにしました
+・CW 自動応答（HUNT）：自局コールが少し崩れ、レポートがつながって読めた返事を、聞き直さずに受け取れるようにしました。他局のコールとレポートがつながった返事を、自分への返事と間違えることも減らしました
+・CW 自動応答（HUNT）：受付の合図や自分へのレポートがはっきり読めたときは、DeepCW の読みを待たずに返します
+・APRS 設定の送信中に前の画面へ戻ったときや、FT8・プロファイル画面で続けて押したときに、アプリが落ちることがある不具合を直しました
+・Pi API は 5.04 のままです。v5.04 で Update Pi を済ませていれば、もう一度行う必要はありません。まだの場合は、アプリの更新後に Admin → Update Pi を実行してください
 
 ●v5.04 の変更点（v5.03 との比較）
 ・NR（ノイズリダクション）：リグ本体の NR をアプリから操作するようにしました。ON／OFF と強さ（アイコム・FT-991 は 0〜15、FTX-1 は 1〜10）を変えられ、リグ側で変えた値も表示に反映します。CI-V 直結でも使えます。以前の 1〜5 段階の NR（Pi 側の処理）は廃止しました
@@ -1954,12 +1975,12 @@ BLE CW中継を使う場合（DualKey-BLE / RemoteKeyer-BLE）:
 
 ●ソースコード・ビルド方法
 GitHub の以下フォルダにソースを公開しています。
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.04/M5CoreHamCAT_iOS
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.05/M5CoreHamCAT_iOS
 
-ソースは WifiRigCTRL_iOS_v5.04_src.zip にまとめています
+ソースは WifiRigCTRL_iOS_v5.05_src.zip にまとめています
 （README.md / LICENSES.md / PRIVACY_POLICY は zip の外にもあります）。
 
-  1. WifiRigCTRL_iOS_v5.04_src.zip をダウンロードして展開
+  1. WifiRigCTRL_iOS_v5.05_src.zip をダウンロードして展開
   2. Xcode 15 以上で WifiRigCTRL_iOS.xcodeproj を開く
   3. Signing & Capabilities で開発者アカウントを設定
   4. ターゲットデバイスを iPhone / iPad に設定してビルド

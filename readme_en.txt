@@ -60,6 +60,9 @@ This README has been refreshed to cover every device shipped in v2.20
 (M5Core2 / M5Core2 Tough / M5CoreS3SE / Android / iOS). Added a short M5Burner-style
 description for each M5 firmware, plus a new section (⑦) introducing WifiRigCTRL for iOS.
 
+2027/1/1
+v5.05 released (Android and iOS apps only) — CW auto reply (HUNT) no longer calls while the DX station is working someone else, shows whether a reply seems to be for you, and lets you correct it with two buttons. Crashes when leaving some screens are fixed. The Pi API stays at 5.04 and the M5 firmware at 4.21. See ⑥ and ⑦ for details.
+
 2026/12/31
 v5.04 released — the app's NR now controls the rig's own noise reduction (ON/OFF and level), also over direct CI-V. The former 1-5 NR processed on the Pi has been removed. CW auto reply: correct the other station's call yourself, closing "TU 73 EE", and an adjustable wait before replying. FT8 via the Pi: fixed transmitting on after the other station's 73. Android: received audio can be amplified up to 2x. iOS: the default CW width is now 500 Hz. The Pi API is updated to 5.04, so run Admin -> Update Pi after updating the app (Update Hamlib is not needed). M5 firmware stays at 4.21. See ⑥ and ⑦ for details.
 
@@ -358,11 +361,20 @@ During this time, audio may drop for a few seconds.
 
 On M5Core2, you may need to press and hold slightly longer on the main screen.
 
-⑥ Android Version (Wifi_RIG_CTRL_ForAndroid v5.04)
+⑥ Android Version (Wifi_RIG_CTRL_ForAndroid v5.05)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Starting from v1.30, an Android smartphone app is available as an alternative to the M5CoreS3SE for remote rig control. (Latest: v5.04)
+Starting from v1.30, an Android smartphone app is available as an alternative to the M5CoreS3SE for remote rig control. (Latest: v5.05)
 No M5Core / Module Audio / Unit Encoder hardware is required.
 The Raspberry Pi setup is the same as for the M5Core version.
+
+● What's New in v5.05 (compared to v5.04)
+- CW auto reply (HUNT): no longer calls while the DX station is working someone else. It used to cut in after hearing a closing such as "73". It calls on "DE <call> K", "QRZ?" or "CQ", or when the frequency stays quiet after a closing
+- CW auto reply (HUNT): shows who the reply seems to be for (you, another station, or unsure), with FOR ME / NOT ME buttons to correct it. NOT ME also stops a transmission in progress and goes back to waiting
+- CW auto reply (HUNT): a callsign run together with DE (such as "TU DEJA1ABC K") is recognised as an opening
+- CW auto reply (HUNT): a reply with your call slightly garbled and the report run together is accepted without asking again. Replies to other stations whose call and report run together are less often mistaken for yours
+- CW auto reply (HUNT): a clear opening or a clear report to you is answered without waiting for DeepCW
+- Fixed a rare crash when leaving the main screen while receiving CW
+- The Pi API stays at 5.04. If you already ran Update Pi for v5.04, you do not need to run it again. Otherwise run Admin -> Update Pi after updating the app
 
 ● What's New in v5.04 (compared to v5.03)
 - NR (noise reduction) now controls the rig's own NR: ON/OFF and level (0-15 on Icom and the FT-991, 1-10 on the FTX-1). Changes made on the rig are shown too, and it also works over direct CI-V. The former 1-5 NR processed on the Pi has been removed
@@ -1514,13 +1526,13 @@ For BLE CW relay (DualKey-BLE / RemoteKeyer-BLE):
 Install it from Google Play:
 https://play.google.com/store/apps/details?id=com.ji1ore.wifi_rig_ctrl
 
-To install from the APK instead, download Wifi_RIG_CTRL_v5.04.apk from the folder below,
+To install from the APK instead, download Wifi_RIG_CTRL_v5.05.apk from the folder below,
 enable "Install unknown apps" in Android settings, and tap the APK to install.
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.04/M5CoreHamCAT_Android
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.05/M5CoreHamCAT_Android
 (Since v4.23 the app bundles DeepCW, so the APK is about 60 MB.)
 
-Source code is published as Wifi_RIG_CTRL_Android_v5.04_src.zip in the following folder:
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.04/M5CoreHamCAT_Android
+Source code is published as Wifi_RIG_CTRL_Android_v5.05_src.zip in the following folder:
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.05/M5CoreHamCAT_Android
 (unzip and open in Android Studio to build).
 The zip also bundles the core sources of ft8_lib (kgoba/ft8_lib, MIT license) and kissfft (BSD-3-Clause) used by the JNI module. As of v3.32, the GPL-3.0 mfsk-core has been removed from the app itself and on-device FT8/FT4 is unified on ft8_lib (mfsk-core is used only server-side on the Raspberry Pi).
 
@@ -1540,16 +1552,25 @@ https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.02/WireGuard
 (v3.19 adds a ufw allow rule for UDP 5001, used for device discovery. If ufw is already configured,
  re-run WireGuard setup after updating the Pi to the latest api.py.)
 
-⑦ iOS Version (WifiRigCTRL for iOS v5.04)
+⑦ iOS Version (WifiRigCTRL for iOS v5.05)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 An iPhone/iPad app that offers the same kind of remote rig control as the M5CoreS3SE,
-with source published on GitHub since v2.17 (latest: v5.04).
+with source published on GitHub since v2.17 (latest: v5.05).
 As with the Android app, no M5Core / Module Audio / Unit Encoder hardware is required.
 Raspberry Pi setup is identical to the M5Core and Android versions.
 
 ● App Store status
 Available on the App Store: https://apps.apple.com/jp/app/wifi-rig-ctrl/id6788414941
 You can also build it from source with Xcode (see "Build" below).
+
+● What's New in v5.05 (compared to v5.04)
+- CW auto reply (HUNT): no longer calls while the DX station is working someone else. It used to cut in after hearing a closing such as "73". It calls on "DE <call> K", "QRZ?" or "CQ", or when the frequency stays quiet after a closing
+- CW auto reply (HUNT): shows who the reply seems to be for (you, another station, or unsure), with FOR ME / NOT ME buttons to correct it. NOT ME also stops a transmission in progress and goes back to waiting
+- CW auto reply (HUNT): a callsign run together with DE (such as "TU DEJA1ABC K") is recognised as an opening
+- CW auto reply (HUNT): a reply with your call slightly garbled and the report run together is accepted without asking again. Replies to other stations whose call and report run together are less often mistaken for yours
+- CW auto reply (HUNT): a clear opening or a clear report to you is answered without waiting for DeepCW
+- Fixed crashes that could occur when going back while APRS settings were being sent, or when tapping repeatedly on the FT8 or profile screen
+- The Pi API stays at 5.04. If you already ran Update Pi for v5.04, you do not need to run it again. Otherwise run Admin -> Update Pi after updating the app
 
 ● What's New in v5.04 (compared to v5.03)
 - NR (noise reduction) now controls the rig's own NR: ON/OFF and level (0-15 on Icom and the FT-991, 1-10 on the FTX-1). Changes made on the rig are shown too, and it also works over direct CI-V. The former 1-5 NR processed on the Pi has been removed
@@ -2220,12 +2241,12 @@ For BLE CW relay (DualKey-BLE / RemoteKeyer-BLE):
 
 ● Source Code / Build
 Source is published in the following GitHub folder:
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.04/M5CoreHamCAT_iOS
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.05/M5CoreHamCAT_iOS
 
-Source is packaged as WifiRigCTRL_iOS_v5.04_src.zip
+Source is packaged as WifiRigCTRL_iOS_v5.05_src.zip
 (README.md / LICENSES.md / PRIVACY_POLICY are also available outside the zip).
 
-  1. Download and unzip WifiRigCTRL_iOS_v5.04_src.zip
+  1. Download and unzip WifiRigCTRL_iOS_v5.05_src.zip
   2. Open WifiRigCTRL_iOS.xcodeproj in Xcode 15 or later
   3. Set your developer account under Signing & Capabilities
   4. Set the target device to iPhone / iPad and build

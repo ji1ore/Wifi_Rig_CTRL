@@ -60,6 +60,9 @@ This README has been refreshed to cover every device shipped in v2.20
 (M5Core2 / M5Core2 Tough / M5CoreS3SE / Android / iOS). Added a short M5Burner-style
 description for each M5 firmware, plus a new section (⑦) introducing WifiRigCTRL for iOS.
 
+2027/1/2
+v5.06 released — CW auto reply (HUNT) now calls right after a CQ or opening, misses fewer of them, does not call on top of another caller, and also tells stations apart by pitch. Long-press a CW send button to edit its text. SSTV transmissions that broke up and other SSTV issues are fixed. The Pi API is 5.06 (run Admin -> Update Pi after updating); the M5 firmware stays at 4.21. See ⑥ and ⑦ for details.
+
 2027/1/1
 v5.05 released (Android and iOS apps only) — CW auto reply (HUNT) no longer calls while the DX station is working someone else, shows whether a reply seems to be for you, and lets you correct it with two buttons. Crashes when leaving some screens are fixed. The Pi API stays at 5.04 and the M5 firmware at 4.21. See ⑥ and ⑦ for details.
 
@@ -260,7 +263,7 @@ Microphone capable of sending audio to the radio (e.g., wireless mic)
 
 ③ Setup Procedure (Raspberry Pi Zero 2W)
 Follow the instructions in:
-https://github.com/ji1ore/Wifi_Rig_CTRL/blob/main/v5.04/RaspberryPiSetup/readme.txt
+https://github.com/ji1ore/Wifi_Rig_CTRL/blob/main/v5.06/RaspberryPiSetup/readme.txt
 
 Main steps:
 
@@ -361,11 +364,24 @@ During this time, audio may drop for a few seconds.
 
 On M5Core2, you may need to press and hold slightly longer on the main screen.
 
-⑥ Android Version (Wifi_RIG_CTRL_ForAndroid v5.05)
+⑥ Android Version (Wifi_RIG_CTRL_ForAndroid v5.06)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Starting from v1.30, an Android smartphone app is available as an alternative to the M5CoreS3SE for remote rig control. (Latest: v5.05)
+Starting from v1.30, an Android smartphone app is available as an alternative to the M5CoreS3SE for remote rig control. (Latest: v5.06)
 No M5Core / Module Audio / Unit Encoder hardware is required.
 The Raspberry Pi setup is the same as for the M5Core version.
+
+● What's New in v5.06 (compared to v5.05)
+- CW auto reply (HUNT): calls about 0.5 s after "CQ ... K", "TU DE <call> K" or "PSE K". With stations that work callers back to back, it used to wait for silence and miss its turn
+- CW auto reply (HUNT): finds the CQ or opening and the DX call even when words run together ("CQPOTADEJA1ABC") or a call is split up ("JA1A BC /2")
+- CW auto reply (HUNT): if another station has already started calling after the CQ, it waits for the next opening instead of transmitting on top
+- CW auto reply (HUNT): also tells stations apart by pitch. It remembers the pitch of the DX station when they send their own call, and treats signals 8 Hz or more away as other stations. Stations calling on exactly the same pitch are still judged by the text
+- CW auto reply: uses both the DSP and DeepCW copy to judge replies and reports. In RUN, contacts between other stations are less often mistaken for a reply to you
+- CW TX screen: long-press a send button (CQ, UR, TU and so on) to edit its text. When POTA or JCC is ON but the number is empty, the screen tells you
+- SSTV: CW decode (DEC) is turned OFF automatically. Leaving it ON could interrupt transmission
+- SSTV (via the Pi): fixed transmissions that could break up, reception that seemed stuck at 99%, and the processing of received Robot36 and Martin images
+- Android: received audio is no longer recorded automatically on the phone while CW decode is on. Up to about 2 hours had been kept for troubleshooting; it was never sent off the phone. Saving the last 60 seconds yourself still works as before
+- Receive audio via the Pi could drop for about 7 seconds. The Pi's Wi-Fi watchdog reconnected a working link after a single missed reply from the router (fixed by Update Pi)
+- The Pi API is now 5.06. After updating the app, run Admin -> Update Pi (needed for the receive audio and SSTV fixes; Update Hamlib is not needed). mfsk-core stays at 0.18.0 and the M5 firmware at 4.21
 
 ● What's New in v5.05 (compared to v5.04)
 - CW auto reply (HUNT): no longer calls while the DX station is working someone else. It used to cut in after hearing a closing such as "73". It calls on "DE <call> K", "QRZ?" or "CQ", or when the frequency stays quiet after a closing
@@ -1526,19 +1542,19 @@ For BLE CW relay (DualKey-BLE / RemoteKeyer-BLE):
 Install it from Google Play:
 https://play.google.com/store/apps/details?id=com.ji1ore.wifi_rig_ctrl
 
-To install from the APK instead, download Wifi_RIG_CTRL_v5.05.apk from the folder below,
+To install from the APK instead, download Wifi_RIG_CTRL_v5.06.apk from the folder below,
 enable "Install unknown apps" in Android settings, and tap the APK to install.
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.05/M5CoreHamCAT_Android
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.06/M5CoreHamCAT_Android
 (Since v4.23 the app bundles DeepCW, so the APK is about 60 MB.)
 
-Source code is published as Wifi_RIG_CTRL_Android_v5.05_src.zip in the following folder:
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.05/M5CoreHamCAT_Android
+Source code is published as Wifi_RIG_CTRL_Android_v5.06_src.zip in the following folder:
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.06/M5CoreHamCAT_Android
 (unzip and open in Android Studio to build).
 The zip also bundles the core sources of ft8_lib (kgoba/ft8_lib, MIT license) and kissfft (BSD-3-Clause) used by the JNI module. As of v3.32, the GPL-3.0 mfsk-core has been removed from the app itself and on-device FT8/FT4 is unified on ft8_lib (mfsk-core is used only server-side on the Raspberry Pi).
 
 ● Raspberry Pi Setup
 Follow the same setup procedure as for the M5Core version.
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.04/RaspberryPiSetup
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.06/RaspberryPiSetup
 
 Upgrading from v2.03 or later: use the "Update" → "Update Pi" button in the app
 Hamlib 4.7.2 (added in v2.12): use the "Update" → "Update Hamlib" button in the app
@@ -1552,16 +1568,28 @@ https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.02/WireGuard
 (v3.19 adds a ufw allow rule for UDP 5001, used for device discovery. If ufw is already configured,
  re-run WireGuard setup after updating the Pi to the latest api.py.)
 
-⑦ iOS Version (WifiRigCTRL for iOS v5.05)
+⑦ iOS Version (WifiRigCTRL for iOS v5.06)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 An iPhone/iPad app that offers the same kind of remote rig control as the M5CoreS3SE,
-with source published on GitHub since v2.17 (latest: v5.05).
+with source published on GitHub since v2.17 (latest: v5.06).
 As with the Android app, no M5Core / Module Audio / Unit Encoder hardware is required.
 Raspberry Pi setup is identical to the M5Core and Android versions.
 
 ● App Store status
 Available on the App Store: https://apps.apple.com/jp/app/wifi-rig-ctrl/id6788414941
 You can also build it from source with Xcode (see "Build" below).
+
+● What's New in v5.06 (compared to v5.05)
+- CW auto reply (HUNT): calls about 0.5 s after "CQ ... K", "TU DE <call> K" or "PSE K". With stations that work callers back to back, it used to wait for silence and miss its turn
+- CW auto reply (HUNT): finds the CQ or opening and the DX call even when words run together ("CQPOTADEJA1ABC") or a call is split up ("JA1A BC /2")
+- CW auto reply (HUNT): if another station has already started calling after the CQ, it waits for the next opening instead of transmitting on top
+- CW auto reply (HUNT): also tells stations apart by pitch. It remembers the pitch of the DX station when they send their own call, and treats signals 8 Hz or more away as other stations. Stations calling on exactly the same pitch are still judged by the text
+- CW auto reply: uses both the DSP and DeepCW copy to judge replies and reports. In RUN, contacts between other stations are less often mistaken for a reply to you
+- CW TX screen: long-press a send button (CQ, UR, TU and so on) to edit its text. When POTA or JCC is ON but the number is empty, the screen tells you
+- SSTV: CW decode (DEC) is turned OFF automatically. Leaving it ON could interrupt transmission
+- SSTV (via the Pi): fixed transmissions that could break up, reception that seemed stuck at 99%, and the processing of received Robot36 and Martin images
+- Receive audio via the Pi could drop for about 7 seconds. The Pi's Wi-Fi watchdog reconnected a working link after a single missed reply from the router (fixed by Update Pi)
+- The Pi API is now 5.06. After updating the app, run Admin -> Update Pi (needed for the receive audio and SSTV fixes; Update Hamlib is not needed). mfsk-core stays at 0.18.0 and the M5 firmware at 4.21
 
 ● What's New in v5.05 (compared to v5.04)
 - CW auto reply (HUNT): no longer calls while the DX station is working someone else. It used to cut in after hearing a closing such as "73". It calls on "DE <call> K", "QRZ?" or "CQ", or when the frequency stays quiet after a closing
@@ -2241,12 +2269,12 @@ For BLE CW relay (DualKey-BLE / RemoteKeyer-BLE):
 
 ● Source Code / Build
 Source is published in the following GitHub folder:
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.05/M5CoreHamCAT_iOS
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.06/M5CoreHamCAT_iOS
 
-Source is packaged as WifiRigCTRL_iOS_v5.05_src.zip
+Source is packaged as WifiRigCTRL_iOS_v5.06_src.zip
 (README.md / LICENSES.md / PRIVACY_POLICY are also available outside the zip).
 
-  1. Download and unzip WifiRigCTRL_iOS_v5.05_src.zip
+  1. Download and unzip WifiRigCTRL_iOS_v5.06_src.zip
   2. Open WifiRigCTRL_iOS.xcodeproj in Xcode 15 or later
   3. Set your developer account under Signing & Capabilities
   4. Set the target device to iPhone / iPad and build
@@ -2255,7 +2283,7 @@ Uses Citadel (SSH client, MIT) via Swift Package Manager; Xcode fetches it on th
 
 ● Raspberry Pi Setup
 Follow the same setup procedure as for the M5Core and Android versions.
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.04/RaspberryPiSetup
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.06/RaspberryPiSetup
 
 ● Remote Access from Outside Home (WireGuard VPN)
 As with the Android version, WireGuard setup is required to connect from outside your

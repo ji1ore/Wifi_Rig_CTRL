@@ -57,6 +57,9 @@ readmeを最新化し、Ver2.20対応の全デバイス（M5Core2 / M5Core2 Toug
 2026/12/29
 Ver5.00にて、Icom IC-7110 に対応し、FT8 の送受信履歴を追加しました。【IC-7110】Pi 経由・CI-V 直結で使えます。VFO ボタンで MAIN／SUB を切り替え、長押しで入れ替えます。リグが MAIN でしか送信しないため、SUB を操作している間はアプリからの送信を止めます。Pi 経由では、アプリ更新後に Update Pi と Update Hamlib を1回ずつ実行してください。実機でまだ確認できていない機能があります。【FT8】送受信したメッセージを端末に90日保存し、期間を指定して見られます。ログに無い交信を探して登録でき、自動 QSO のログは RR73 の時点で記録します。【CW】Pi 経由の定型文送信のあと、受信に戻るまでの時間を短くしました。BK-IN の長押しで復帰の速さを選べます（Icom 機）。FTX-1 で定型文が送信されなかった問題を修正しました。【D-STAR】レピーター一覧を、アイコムのページからアプリ内で取り込めるようにしました。シフト方向（DUP）が正しく設定されない問題も修正しました。【その他】NR を FM・D-STAR・FT8・RTTY で自動で OFF にします。PTT を離したときに話し終わりが切れる問題を修正し、急に大きくなった受信音を抑えます。【VPN】約2分おきに音や操作が止まることがある問題に対策しました。設定済みの方は WireGuard の「持続的キープアライブ」を空欄にしてください。本バージョンは Pi API を 5.00 に更新します（アプリ更新後に Admin → Update Pi が必要。mfsk-core は 0.18.0 のまま）。M5 のファームウェアは 4.21 のままです。主な変更点は⑥⑦を参照ください。
 --
+2027/1/2
+Ver5.06 にて、CW 自動応答（HUNT）が CQ や受付の合図の後すぐ呼ぶようになり、合図の聞き逃しや、ほかの局との重なりを減らしました。音の高さでも相手局とほかの局を見分けます。CW 送信ボタンの文は長押しで直せます。SSTV の送信の途切れなども直しました。Pi API は 5.06 です（更新後に Admin → Update Pi を実行してください）。M5 は 4.21 のままです。詳しくは⑥・⑦をご覧ください。
+--
 2027/1/1
 Ver5.05（Android・iOS のアプリだけの更新）にて、CW 自動応答（HUNT）を改良しました。相手がほかの局と交信している間は呼ばないようにし、返事が自分あてか他局あてかの判定を表示して、ボタンで直せるようにしました。画面を切り替えるときなどに落ちることがある不具合も直しました。Pi API は 5.04、M5 ファームウェアは 4.21 のままです。詳しくは⑥⑦を参照してください。
 --
@@ -225,7 +228,7 @@ APRS動作のために
 ・無線機に音声を飛ばせるマイク(ラジオマイク等)
 
 ③セットアップ手順(Raspberry Pi Zero2W)
-https://github.com/ji1ore/Wifi_Rig_CTRL/blob/main/v5.04/RaspberryPiSetup/readme.txt
+https://github.com/ji1ore/Wifi_Rig_CTRL/blob/main/v5.06/RaspberryPiSetup/readme.txt
 を参照してセットアップを行ってください(verに応じたフォルダを参照ください)。
 主な手順は以下の通りです。
 ・Raspberry Pi Imagerのインストール
@@ -299,12 +302,25 @@ CATデバイスの選択を間違えると接続できませんのでご注意�
 音声は遅延防止のために10分ごとに再接続しています。そのタイミングで数秒聞こえなくなりますのでご了承ください。
 M5Core2の場合、メイン画面上の操作を長押し気味にする必要があります。
 
-⑥ Android版について（Wifi_RIG_CTRL_ForAndroid v5.05）
+⑥ Android版について（Wifi_RIG_CTRL_ForAndroid v5.06）
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 M5CoreS3SE の代わりに Android スマートフォンでリグをリモート制御できる
-アプリを v1.30 より公開しています（最新版：v5.05）。
+アプリを v1.30 より公開しています（最新版：v5.06）。
 M5Core/Module Audio/Unit Encoder 等のハードウェアは不要です。
 Raspberry Pi のセットアップは M5Core 版と共通です。
+
+●v5.06 の変更点（v5.05 との比較）
+・CW 自動応答（HUNT）：「CQ … K」「TU DE 相手コール K」「PSE K」を聞いたら、約0.5秒で呼ぶようにしました。次々に交信する局では、静かになるのを待つ間に次の局の番になり、呼べないことがありました
+・CW 自動応答（HUNT）：「CQPOTADEJA1ABC」のように語がつながって読めても、「JA1A BC /2」のようにコールが切れて読めても、CQ や受付の合図と相手局が分かるようにしました
+・CW 自動応答（HUNT）：相手の CQ の後に、ほかの局が先に呼び始めていたら、重ねて送らずに次の受付を待ちます
+・CW 自動応答（HUNT）：音の高さでも相手局とほかの局を見分けます。相手局が自分のコールを打った時の高さを覚え、8Hz 以上違う信号はほかの局とみなします。同じ高さで呼ぶ局は、これまでどおり文字で判断します
+・CW 自動応答：返事とレポートの判定に、DSP と DeepCW の両方の読みを使うようにしました。RUN では、ほかの局どうしの交信を自分への返事と取り違えることを減らしました
+・CW 送信画面：CQ・UR・TU などの送信ボタンを長押しすると、送る文を直せるようにしました。POTA・JCC を ON にして番号が空のときは、画面で知らせます
+・SSTV：使うときは CW デコード（DEC）を自動で OFF にします。ON のままだと送信が途切れることがありました
+・SSTV（Pi 経由）：送信中に画像が途切れることがある問題、受信が 99% のまま止まって見える問題、Robot36・Martin の受信画像の処理を直しました
+・Android：CW デコード中の受信音が、調査用の録音として端末内に自動で残り続けていたのをやめました（最大約2時間分。端末の外には送っていません）。「直前60秒を保存」の操作は今までどおり使えます
+・Pi 経由の受信音が約7秒途切れることがある問題を直しました。Pi の Wi-Fi 見張りが、ルーターの応答が1回抜けただけで、使用中の Wi-Fi をつなぎ直していました（Update Pi で直ります）
+・Pi API を 5.06 に更新しました。アプリの更新後に Admin → Update Pi を実行してください（受信音と SSTV の修正に必要。Update Hamlib は不要）。mfsk-core は 0.18.0、M5 ファームウェアは 4.21 のままです
 
 ●v5.05 の変更点（v5.04 との比較）
 ・CW 自動応答（HUNT）：相手がほかの局と交信している間は呼ばないようにしました。「73」などの締めを聞いて、交信の途中に割り込むことがありました。「DE 相手コール K」「QRZ?」「CQ」で受付に戻ったと判断します。締めのあいさつだけで終わったときは、その後が静かなら呼びます
@@ -1358,19 +1374,19 @@ BLE CW中継を使う場合（DualKey-BLE / RemoteKeyer-BLE）:
 Google Play からインストールしてください。
 https://play.google.com/store/apps/details?id=com.ji1ore.wifi_rig_ctrl
 
-APK から入れる場合は、以下フォルダの Wifi_RIG_CTRL_v5.05.apk をダウンロードし、
+APK から入れる場合は、以下フォルダの Wifi_RIG_CTRL_v5.06.apk をダウンロードし、
 Android の設定で「提供元不明のアプリ」を許可してから APK をタップしてインストールしてください。
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.05/M5CoreHamCAT_Android
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.06/M5CoreHamCAT_Android
 （v4.23 以降は DeepCW を同梱しているため APK が約 60MB あります）
 
-ソースコードは以下フォルダの Wifi_RIG_CTRL_Android_v5.05_src.zip として公開しています
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.05/M5CoreHamCAT_Android
+ソースコードは以下フォルダの Wifi_RIG_CTRL_Android_v5.06_src.zip として公開しています
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.06/M5CoreHamCAT_Android
 （展開して Android Studio で開けばビルド可能）。
 zip には JNI 用の ft8_lib（kgoba/ft8_lib、MIT ライセンス）と kissfft（BSD-3-Clause）のコアソースも同梱しています。v3.32 より、GPL-3.0 の mfsk-core はアプリ本体から除去し、端末内蔵 FT8/FT4 は ft8_lib に統一しました（mfsk-core は Raspberry Pi サーバー側でのみ使用）。
 
 ●Raspberry Pi セットアップ
 M5Core 版と同じ手順でセットアップしてください。
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.04/RaspberryPiSetup
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.06/RaspberryPiSetup
 
 v2.03 以降からのアップグレード: アプリの「Update」→「Update Pi」ボタンで自動更新
 v2.12 から Hamlib 4.7.2 対応: アプリの「Update」→「Update Hamlib」ボタンで追加インストール
@@ -1384,16 +1400,28 @@ https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.02/WireGuard
 （v3.19 で ufw ファイアウォールにデバイス発見用 UDP 5001 の許可を追加。既に ufw 設定済みの場合は
 　最新 api.py 反映後に WireGuard 設定を再実行してください）
 
-⑦ iOS版について（WifiRigCTRL for iOS v5.05）
+⑦ iOS版について（WifiRigCTRL for iOS v5.06）
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 M5CoreS3SE の代わりに iPhone / iPad でリグをリモート制御できるアプリです。
-v2.17 よりソースコードをGitHubで公開しています（最新版：v5.05）。
+v2.17 よりソースコードをGitHubで公開しています（最新版：v5.06）。
 Android版と同様、M5Core/Module Audio/Unit Encoder 等のハードウェアは不要です。
 Raspberry Pi のセットアップは M5Core版・Android版と共通です。
 
 ●App Storeでの配信について
 App Store で配信中です: https://apps.apple.com/jp/app/wifi-rig-ctrl/id6788414941
 ソースコードから Xcode でビルドして使うこともできます（下記「ビルド方法」参照）。
+
+●v5.06 の変更点（v5.05 との比較）
+・CW 自動応答（HUNT）：「CQ … K」「TU DE 相手コール K」「PSE K」を聞いたら、約0.5秒で呼ぶようにしました。次々に交信する局では、静かになるのを待つ間に次の局の番になり、呼べないことがありました
+・CW 自動応答（HUNT）：「CQPOTADEJA1ABC」のように語がつながって読めても、「JA1A BC /2」のようにコールが切れて読めても、CQ や受付の合図と相手局が分かるようにしました
+・CW 自動応答（HUNT）：相手の CQ の後に、ほかの局が先に呼び始めていたら、重ねて送らずに次の受付を待ちます
+・CW 自動応答（HUNT）：音の高さでも相手局とほかの局を見分けます。相手局が自分のコールを打った時の高さを覚え、8Hz 以上違う信号はほかの局とみなします。同じ高さで呼ぶ局は、これまでどおり文字で判断します
+・CW 自動応答：返事とレポートの判定に、DSP と DeepCW の両方の読みを使うようにしました。RUN では、ほかの局どうしの交信を自分への返事と取り違えることを減らしました
+・CW 送信画面：CQ・UR・TU などの送信ボタンを長押しすると、送る文を直せるようにしました。POTA・JCC を ON にして番号が空のときは、画面で知らせます
+・SSTV：使うときは CW デコード（DEC）を自動で OFF にします。ON のままだと送信が途切れることがありました
+・SSTV（Pi 経由）：送信中に画像が途切れることがある問題、受信が 99% のまま止まって見える問題、Robot36・Martin の受信画像の処理を直しました
+・Pi 経由の受信音が約7秒途切れることがある問題を直しました。Pi の Wi-Fi 見張りが、ルーターの応答が1回抜けただけで、使用中の Wi-Fi をつなぎ直していました（Update Pi で直ります）
+・Pi API を 5.06 に更新しました。アプリの更新後に Admin → Update Pi を実行してください（受信音と SSTV の修正に必要。Update Hamlib は不要）。mfsk-core は 0.18.0、M5 ファームウェアは 4.21 のままです
 
 ●v5.05 の変更点（v5.04 との比較）
 ・CW 自動応答（HUNT）：相手がほかの局と交信している間は呼ばないようにしました。「73」などの締めを聞いて、交信の途中に割り込むことがありました。「DE 相手コール K」「QRZ?」「CQ」で受付に戻ったと判断します。締めのあいさつだけで終わったときは、その後が静かなら呼びます
@@ -1975,12 +2003,12 @@ BLE CW中継を使う場合（DualKey-BLE / RemoteKeyer-BLE）:
 
 ●ソースコード・ビルド方法
 GitHub の以下フォルダにソースを公開しています。
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.05/M5CoreHamCAT_iOS
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.06/M5CoreHamCAT_iOS
 
-ソースは WifiRigCTRL_iOS_v5.05_src.zip にまとめています
+ソースは WifiRigCTRL_iOS_v5.06_src.zip にまとめています
 （README.md / LICENSES.md / PRIVACY_POLICY は zip の外にもあります）。
 
-  1. WifiRigCTRL_iOS_v5.05_src.zip をダウンロードして展開
+  1. WifiRigCTRL_iOS_v5.06_src.zip をダウンロードして展開
   2. Xcode 15 以上で WifiRigCTRL_iOS.xcodeproj を開く
   3. Signing & Capabilities で開発者アカウントを設定
   4. ターゲットデバイスを iPhone / iPad に設定してビルド
@@ -1989,7 +2017,7 @@ Swift Package Manager で Citadel（SSH クライアント、MIT）を使用し�
 
 ●Raspberry Pi セットアップ
 M5Core版・Android版と同じ手順でセットアップしてください。
-https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.04/RaspberryPiSetup
+https://github.com/ji1ore/Wifi_Rig_CTRL/tree/main/v5.06/RaspberryPiSetup
 
 ●外出先からの接続（WireGuard VPN）
 Android版と同様、自宅外から接続する場合は WireGuard のセットアップが必要です。
